@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Blueprint — Lộ trình tương lai của bạn</title>
+<style>
+/* ═══════════════════════════ TOKENS ═══════════════════════════ */
+:root {
+  --font: -apple-system,'SF Pro Display','Helvetica Neue',sans-serif;
+  --font-text: -apple-system,'SF Pro Text','Helvetica Neue',sans-serif;
+  --font-mono: 'SF Mono','Fira Code',monospace;
+
+  --bg:   #000; --bg1: #0a0a0a; --bg2: #111; --bg3: #1a1a1a; --bg4: #222;
+  --glass: rgba(255,255,255,.04); --glass2: rgba(255,255,255,.07);
+
+  --br1: rgba(255,255,255,.06); --br2: rgba(255,255,255,.10); --br3: rgba(255,255,255,.16);
+
+  --t1: #f5f5f7; --t2: #a1a1a6; --t3: #6e6e73; --t4: #3a3a3c;
+
+  --blue: #2997ff; --blue-d: rgba(41,151,255,.12); --blue-g: rgba(41,151,255,.22);
+  --teal: #30d158; --teal-d: rgba(48,209,88,.10);
+  --purple: #bf5af2; --purple-d: rgba(191,90,242,.12);
+  --orange: #ff9f0a;
+
+  --r1:10px; --r2:16px; --r3:22px; --r4:28px;
+  --sh1: 0 2px 8px rgba(0,0,0,.4);
+  --sh2: 0 8px 32px rgba(0,0,0,.5);
+  --sh3: 0 20px 60px rgba(0,0,0,.65);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:var(--font-text);background:var(--bg);color:var(--t1);overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:99px}
+button,input,textarea,select{font-family:var(--font-text);outline:none}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* ═══════════════════════════ NAV ═══════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:900;height:52px;
+  background:rgba(0,0,0,.78);backdrop-filter:saturate(180%)blur(20px);
+  border-bottom:1px solid var(--br1);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(16px,4vw,32px);
+}
+.nav-brand{font-size:17px;font-weight:700;letter-spacing:-.5px;color:var(--t1);display:flex;align-items:center;gap:5px}
+.nav-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:blink 2.5s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.nav-r{display:flex;align-items:center;gap:8px}
+.nav-btn{background:none;border:1px solid var(--br2);color:var(--t2);padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:500;transition:all .18s}
+.nav-btn:hover{border-color:var(--br3);color:var(--t1);background:var(--glass2)}
+.nav-btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;box-shadow:0 4px 16px rgba(41,151,255,.3)}
+.nav-btn.primary:hover{background:#1a84e0;border-color:#1a84e0}
+
+/* ═══════════════════════════ SETUP WIZARD ═══════════════════════════ */
+#wizard{
+  position:fixed;inset:0;z-index:1000;
+  background:var(--bg);display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+.wiz-box{width:100%;max-width:600px;animation:fadeUp .6s ease both;max-height:90vh;overflow-y:auto;padding-right:4px}
+.wiz-step{display:none;flex-direction:column;gap:0}
+.wiz-step.active{display:flex}
+.wiz-eyebrow{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.wiz-eyebrow::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--blue);animation:blink 2s infinite}
+.wiz-title{font-family:var(--font);font-size:clamp(2rem,5vw,3.2rem);font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin-bottom:12px}
+.wiz-title em{font-style:normal;background:linear-gradient(135deg,#2997ff,#bf5af2);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.wiz-sub{font-size:15px;color:var(--t2);line-height:1.6;margin-bottom:32px}
+.wiz-input{
+  width:100%;background:var(--bg2);border:1.5px solid var(--br2);border-radius:var(--r2);
+  padding:15px 18px;font-size:16px;color:var(--t1);font-family:var(--font);
+  transition:border-color .18s,background .18s;margin-bottom:12px;
+}
+.wiz-input:focus{border-color:var(--blue);background:var(--bg3)}
+.wiz-input::placeholder{color:var(--t4)}
+.wiz-input.italic{font-style:italic}
+.wiz-hint{font-size:12px;color:var(--t4);margin-bottom:28px;line-height:1.5}
+.wiz-examples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.ex-pill{background:var(--bg2);border:1px solid var(--br2);color:var(--t2);padding:7px 14px;border-radius:99px;font-size:13px;transition:all .15s}
+.ex-pill:hover{border-color:rgba(41,151,255,.4);color:var(--blue);background:var(--blue-d)}
+.wiz-actions{display:flex;gap:10px;align-items:center}
+.btn-wiz{background:var(--blue);color:#fff;border:none;padding:13px 28px;border-radius:99px;font-size:15px;font-weight:600;letter-spacing:-.2px;transition:all .18s;box-shadow:0 6px 24px rgba(41,151,255,.35)}
+.btn-wiz:hover{background:#1a84e0;transform:translateY(-1px)}
+.btn-wiz:active{transform:scale(.97)}
+.btn-wiz.ghost{background:transparent;border:1px solid var(--br2);color:var(--t2);box-shadow:none}
+.btn-wiz.ghost:hover{border-color:var(--br3);color:var(--t1);background:var(--glass2)}
+.wiz-progress{display:flex;gap:5px;margin-bottom:36px}
+.wiz-p-dot{width:24px;height:3px;border-radius:99px;background:var(--bg4);transition:background .3s}
+.wiz-p-dot.on{background:var(--blue)}
+
+/* ═══════════════════════════ MAIN APP ═══════════════════════════ */
+#app{display:none;padding-top:52px}
+#app.visible{display:block}
+
+/* ═══════════════════════════ HERO EDITABLE ═══════════════════════════ */
+.app-hero{
+  min-height:88vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:80px clamp(20px,5vw,80px) 60px;
+  position:relative;overflow:hidden;
+}
+.app-hero::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%,rgba(41,151,255,.1) 0%,transparent 65%),
+    radial-gradient(ellipse 40% 40% at 15% 85%,rgba(191,90,242,.07) 0%,transparent 60%);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--blue-d);border:1px solid rgba(41,151,255,.2);
+  color:var(--blue);padding:5px 14px;border-radius:99px;
+  font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  margin-bottom:24px;animation:fadeUp .7s ease .1s both;
+}
+.app-hero h1{
+  font-family:var(--font);font-size:clamp(2.4rem,6vw,5rem);
+  font-weight:700;letter-spacing:-2px;line-height:1.05;margin-bottom:18px;
+  animation:fadeUp .7s ease .2s both;
+}
+.app-hero h1 em{font-style:normal;background:linear-gradient(135deg,#2997ff 0%,#bf5af2 50%,#30d158 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.app-hero p{font-size:clamp(15px,2vw,18px);color:var(--t2);line-height:1.65;max-width:500px;margin:0 auto 36px;animation:fadeUp .7s ease .3s both;letter-spacing:-.2px}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fadeUp .7s ease .4s both}
+.btn-hero-p{display:inline-flex;align-items:center;gap:6px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;padding:12px 24px;border-radius:99px;border:none;transition:all .18s;box-shadow:0 6px 24px rgba(41,151,255,.35);letter-spacing:-.2px}
+.btn-hero-p:hover{background:#1a84e0;transform:translateY(-1px)}
+.btn-hero-s{display:inline-flex;align-items:center;gap:6px;background:var(--glass2);color:var(--t1);font-size:15px;font-weight:500;padding:12px 24px;border-radius:99px;border:1px solid var(--br2);transition:all .18s;backdrop-filter:blur(10px)}
+.btn-hero-s:hover{background:rgba(255,255,255,.09);border-color:var(--br3)}
+
+/* ═══════════════════════════ SECTIONS ═══════════════════════════ */
+.sect{padding:88px clamp(20px,5vw,80px);max-width:1160px;margin:0 auto}
+.sect-divider{border:none;border-top:1px solid var(--br1);margin:0 clamp(20px,5vw,80px)}
+.sect-lbl{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);margin-bottom:12px;opacity:0;transform:translateY(8px);transition:all .5s ease}
+.sect-h2{font-family:var(--font);font-size:clamp(1.9rem,4vw,3rem);font-weight:700;letter-spacing:-1.2px;line-height:1.1;margin-bottom:12px;opacity:0;transform:translateY(10px);transition:all .5s ease .08s}
+.sect-p{font-size:16px;color:var(--t2);line-height:1.65;max-width:480px;margin-bottom:52px;opacity:0;transform:translateY(8px);transition:all .5s ease .16s;letter-spacing:-.15px}
+.sect-visible .sect-lbl,.sect-visible .sect-h2,.sect-visible .sect-p{opacity:1;transform:none}
+
+/* ═══════════════════════════ DASHBOARD CARDS ═══════════════════════════ */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.dash-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.dash-grid{grid-template-columns:1fr}}
+
+.dcard{
+  background:var(--bg2);border:1px solid var(--br1);border-radius:var(--r3);
+  padding:26px 24px;position:relative;overflow:hidden;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,border-color .25s;
+  opacity:0;transform:translateY(18px);
+}
+.dcard.visible{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease,box-shadow .25s,border-color .25s}
+.dcard:hover{transform:translateY(-4px)!important;box-shadow:var(--sh2);border-color:var(--br2)}
+.dcard::before{content:'';position:absolute;top:0;left:0;width:100px;height:100px;border-radius:50%;opacity:0;transition:opacity .3s;pointer-events:none}
+.dcard:hover::before{opacity:1}
+.dcard-c1::before{background:radial-gradient(rgba(41,151,255,.14),transparent 70%)}
+.dcard-c2::before{background:radial-gradient(rgba(48,209,88,.12),transparent 70%)}
+.dcard-c3::before{background:radial-gradient(rgba(191,90,242,.12),transparent 70%)}
+.dcard-c4::before{background:radial-gradient(rgba(255,159,10,.12),transparent 70%)}
+.dcard-icon{font-size:26px;margin-bottom:16px;display:block}
+.dcard-lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
+.dcard-val{font-family:var(--font);font-size:2.8rem;font-weight:700;letter-spacing:-2px;line-height:1;margin-bottom:5px}
+.dcard-sub{font-size:12.5px;color:var(--t3)}
+.dcard-ring{position:absolute;top:18px;right:18px}
+
+/* ═══════════════════════════ TIMELINE EDITABLE ═══════════════════════════ */
+.tl-container{display:flex;flex-direction:column;gap:16px}
+.tl-card{
+  background:var(--bg2);border:1px solid var(--br1);border-radius:var(--r3);
+  overflow:hidden;transition:border-color .22s,box-shadow .22s;
+  opacity:0;transform:translateX(-16px);
+}
+.tl-card.visible{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease,border-color .22s,box-shadow .22s}
+.tl-card:hover{border-color:var(--br2);box-shadow:var(--sh2)}
+
+.tl-card-head{
+  padding:28px 28px 0;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  flex-wrap:wrap;
+}
+.tl-card-meta{flex:1;min-width:0}
+.tl-yr-tag{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin-bottom:6px;font-family:var(--font-mono)}
+.tl-card h3{font-family:var(--font);font-size:1.65rem;font-weight:700;letter-spacing:-.8px;margin-bottom:6px}
+.tl-card-sub{font-size:14px;color:var(--t2);line-height:1.5;letter-spacing:-.1px}
+
+.tl-edit-btn{
+  background:var(--glass);border:1px solid var(--br2);color:var(--t3);
+  padding:6px 14px;border-radius:99px;font-size:12px;font-weight:500;
+  transition:all .15s;white-space:nowrap;flex-shrink:0;margin-top:4px;
+}
+.tl-edit-btn:hover{background:var(--glass2);color:var(--t1);border-color:var(--br3)}
+
+.tl-card-body{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;
+  padding:22px 28px 0;
+}
+@media(max-width:700px){.tl-card-body{grid-template-columns:1fr}}
+
+.tl-col-lbl{font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-bottom:9px}
+.tl-col-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.tl-col-list li{font-size:13.5px;color:var(--t2);display:flex;align-items:flex-start;gap:7px;line-height:1.4}
+.tl-col-list li::before{content:'–';color:var(--t4);flex-shrink:0;font-size:11px;margin-top:2px}
+
+.tl-card-foot{padding:20px 28px 24px}
+.tl-prog-row{display:flex;justify-content:space-between;margin-bottom:7px;font-size:12px}
+.tl-prog-row span:first-child{color:var(--t3);font-weight:500}
+.tl-prog-pct{font-family:var(--font-mono);font-weight:700}
+.tl-prog-track{height:4px;background:var(--bg4);border-radius:99px;overflow:hidden}
+.tl-prog-fill{height:100%;border-radius:99px;width:0;transition:width 1.3s cubic-bezier(.4,0,.2,1)}
+
+/* Year accent colors */
+.tl-y1 h3,.tl-y1 .tl-prog-pct{color:var(--blue)}
+.tl-y2 h3,.tl-y2 .tl-prog-pct{color:var(--purple)}
+.tl-y3 h3,.tl-y3 .tl-prog-pct{color:var(--teal)}
+.tl-y1 .tl-prog-fill{background:var(--blue)}
+.tl-y2 .tl-prog-fill{background:var(--purple)}
+.tl-y3 .tl-prog-fill{background:var(--teal)}
+.tl-y1:hover{border-color:rgba(41,151,255,.25)!important}
+.tl-y2:hover{border-color:rgba(191,90,242,.25)!important}
+.tl-y3:hover{border-color:rgba(48,209,88,.25)!important}
+
+/* ═══════════════════════════ GOALS ═══════════════════════════ */
+.goals-layout{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+@media(max-width:820px){.goals-layout{grid-template-columns:1fr}}
+.goals-panel{background:var(--bg2);border:1px solid var(--br1);border-radius:var(--r3);overflow:hidden}
+.goals-ph{padding:20px 22px 16px;border-bottom:1px solid var(--br1);display:flex;align-items:center;justify-content:space-between}
+.goals-ph-title{font-size:14px;font-weight:700;letter-spacing:-.2px}
+.goals-badge{background:var(--bg3);border:1px solid var(--br1);padding:3px 10px;border-radius:99px;font-size:11.5px;color:var(--t3)}
+.g-item{display:flex;align-items:center;gap:13px;padding:14px 22px;border-bottom:1px solid var(--br1);cursor:pointer;transition:background .14s;user-select:none}
+.g-item:last-of-type{border-bottom:none}
+.g-item:hover{background:var(--glass)}
+.g-cb{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--br3);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.g-cb.on{background:var(--teal);border-color:var(--teal);box-shadow:0 0 8px rgba(48,209,88,.3)}
+.g-cb.on::after{content:'';width:6px;height:4px;border-bottom:1.5px solid #fff;border-left:1.5px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.g-text{font-size:13.5px;letter-spacing:-.1px;flex:1;transition:color .2s}
+.g-item.done .g-text{color:var(--t3);text-decoration:line-through;text-decoration-color:var(--t4)}
+.g-del{background:none;border:none;color:var(--t4);font-size:16px;padding:2px 4px;border-radius:4px;opacity:0;transition:opacity .15s,color .15s}
+.g-item:hover .g-del{opacity:1}
+.g-del:hover{color:var(--t2)!important;opacity:1}
+.goals-add{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--br1)}
+.g-input{flex:1;background:var(--bg3);border:1px solid var(--br1);border-radius:var(--r1);padding:9px 13px;font-size:13.5px;color:var(--t1);transition:border-color .15s}
+.g-input:focus{border-color:var(--blue)}
+.g-input::placeholder{color:var(--t4)}
+.g-add-btn{background:var(--blue);color:#fff;border:none;border-radius:var(--r1);padding:9px 16px;font-size:13px;font-weight:600;transition:background .15s,transform .1s}
+.g-add-btn:hover{background:#1a84e0}
+.g-add-btn:active{transform:scale(.95)}
+
+.goals-summary{background:var(--bg2);border:1px solid var(--br1);border-radius:var(--r3);padding:26px}
+.gs-t{font-size:12px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.gs-big{font-family:var(--font);font-size:3.8rem;font-weight:700;letter-spacing:-3px;line-height:1;margin-bottom:18px}
+.gs-big span{font-size:1.4rem;letter-spacing:-1px;color:var(--t3)}
+.gs-bar-wrap{margin-bottom:20px}
+.gs-bar-meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--t3);margin-bottom:6px}
+.gs-bar{height:5px;background:var(--bg4);border-radius:99px;overflow:hidden}
+.gs-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+
+/* ═══════════════════════════ AI COACH ═══════════════════════════ */
+.ai-wrap{display:grid;grid-template-columns:1fr 440px;gap:22px;align-items:start}
+@media(max-width:840px){.ai-wrap{grid-template-columns:1fr}}
+.ai-intro h3{font-family:var(--font);font-size:1.7rem;font-weight:700;letter-spacing:-.8px;margin-bottom:12px}
+.ai-intro p{font-size:14.5px;color:var(--t2);line-height:1.65;margin-bottom:20px}
+.ai-caps{list-style:none;display:flex;flex-direction:column;gap:10px}
+.ai-cap{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--t2)}
+.ai-cap-ic{width:26px;height:26px;background:var(--bg3);border:1px solid var(--br1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+
+.ai-chat-box{background:var(--bg2);border:1px solid var(--br1);border-radius:var(--r3);overflow:hidden;display:flex;flex-direction:column;height:500px}
+.ai-head{padding:14px 18px;border-bottom:1px solid var(--br1);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.015)}
+.ai-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2997ff,#bf5af2);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.ai-n{font-size:13.5px;font-weight:700;letter-spacing:-.2px}
+.ai-s{font-size:11px;color:var(--teal);display:flex;align-items:center;gap:4px;margin-top:1px}
+.ai-sdot{width:5px;height:5px;border-radius:50%;background:var(--teal);animation:blink 2s infinite}
+.ai-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:13px;scroll-behavior:smooth}
+.ai-row{display:flex;gap:8px;align-items:flex-end;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ai-row.user{flex-direction:row-reverse}
+.ai-rav{width:25px;height:25px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.ai-row.bot .ai-rav{background:linear-gradient(135deg,#2997ff,#bf5af2)}
+.ai-row.user .ai-rav{background:var(--bg4);color:var(--t3)}
+.ai-bub{max-width:78%;padding:10px 13px;border-radius:15px;font-size:13.5px;line-height:1.55;letter-spacing:-.1px}
+.ai-row.bot .ai-bub{background:var(--bg3);border:1px solid var(--br1);border-bottom-left-radius:3px}
+.ai-row.user .ai-bub{background:var(--blue);color:#fff;border-bottom-right-radius:3px}
+.typing-wrap{display:flex;gap:3px;align-items:center;padding:3px 2px}
+.td{width:5px;height:5px;border-radius:50%;background:var(--t3);opacity:.4;animation:td 1.4s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+.ai-suggs{padding:8px 14px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--br1)}
+.ai-sugg{background:var(--bg3);border:1px solid var(--br1);color:var(--t2);padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:500;transition:all .15s}
+.ai-sugg:hover{border-color:rgba(41,151,255,.35);color:var(--blue);background:var(--blue-d)}
+.ai-inrow{padding:10px 14px;border-top:1px solid var(--br1);display:flex;gap:8px;align-items:flex-end}
+.ai-ta{flex:1;background:var(--bg3);border:1px solid var(--br1);border-radius:11px;padding:9px 12px;font-size:13.5px;color:var(--t1);resize:none;min-height:37px;max-height:100px;line-height:1.5;overflow-y:auto;transition:border-color .15s}
+.ai-ta:focus{border-color:var(--blue)}
+.ai-ta::placeholder{color:var(--t4)}
+.ai-send{width:35px;height:35px;border-radius:50%;background:var(--blue);border:none;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,transform .1s;box-shadow:0 4px 12px rgba(41,151,255,.3)}
+.ai-send:hover{background:#1a84e0}
+.ai-send:active{transform:scale(.9)}
+.ai-send svg{width:13px;height:13px;fill:#fff;transform:rotate(90deg)}
+
+/* ═══════════════════════════ QUOTES ═══════════════════════════ */
+.quotes-sect{border-top:1px solid var(--br1);border-bottom:1px solid var(--br1);padding:90px clamp(20px,5vw,80px);position:relative;overflow:hidden}
+.quotes-sect::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 90% 70% at 50% 50%,rgba(41,151,255,.04) 0%,transparent 70%);pointer-events:none}
+.quotes-inner{max-width:1160px;margin:0 auto;position:relative;z-index:1}
+.quotes-lbl{font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);text-align:center;margin-bottom:48px}
+.quotes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:760px){.quotes-grid{grid-template-columns:1fr}}
+.qcard{background:var(--bg2);border:1px solid var(--br1);border-radius:var(--r3);padding:30px 26px;transition:transform .25s,border-color .25s,box-shadow .25s;opacity:0;transform:translateY(16px)}
+.qcard.visible{opacity:1;transform:none;transition:opacity .45s ease,transform .45s ease,transform .25s,border-color .25s,box-shadow .25s}
+.qcard:hover{transform:translateY(-5px)!important;border-color:var(--br2);box-shadow:var(--sh2)}
+.q-icon{font-size:22px;opacity:.65;margin-bottom:16px;display:block}
+.q-text{font-family:var(--font);font-size:1rem;font-weight:500;line-height:1.58;letter-spacing:-.25px;color:var(--t1);margin-bottom:18px}
+.q-author{font-size:12px;color:var(--t3);font-weight:500;letter-spacing:.04em}
+
+/* ═══════════════════════════ MODAL ═══════════════════════════ */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);z-index:950;align-items:center;justify-content:center;padding:16px}
+.modal-ov.open{display:flex;animation:ovFade .18s ease}
+@keyframes ovFade{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--bg2);border:1px solid var(--br2);border-radius:var(--r3);width:100%;max-width:540px;box-shadow:var(--sh3);animation:mIn .25s cubic-bezier(.34,1.56,.64,1);overflow:hidden;max-height:90vh;overflow-y:auto}
+@keyframes mIn{from{opacity:0;transform:scale(.93)translateY(20px)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid var(--br1);position:sticky;top:0;background:var(--bg2);z-index:1}
+.modal-title{font-size:15.5px;font-weight:700;letter-spacing:-.3px}
+.modal-close{background:none;border:1px solid var(--br2);border-radius:var(--r1);width:28px;height:28px;color:var(--t3);font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.modal-close:hover{background:var(--glass2);color:var(--t1)}
+.modal-body{padding:18px 22px 22px}
+.fg{margin-bottom:13px}
+.fl{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:5px}
+.fi{width:100%;background:var(--bg3);border:1.5px solid var(--br2);border-radius:var(--r1);padding:9px 13px;font-size:13.5px;color:var(--t1);transition:border-color .15s,background .15s}
+.fi:focus{border-color:var(--blue);background:var(--bg3)}
+.fi::placeholder{color:var(--t4)}
+.fi-ta{min-height:80px;resize:vertical}
+.fi-row{display:flex;gap:8px}
+.btn-save{width:100%;background:var(--blue);color:#fff;border:none;padding:12px;border-radius:var(--r1);font-size:14px;font-weight:700;margin-top:4px;transition:background .15s,transform .1s;letter-spacing:-.2px;box-shadow:0 4px 16px rgba(41,151,255,.3)}
+.btn-save:hover{background:#1a84e0}
+.btn-save:active{transform:scale(.98)}
+.modal-warn{background:rgba(255,159,10,.08);border:1px solid rgba(255,159,10,.2);border-radius:var(--r1);padding:10px 13px;font-size:12.5px;color:var(--orange);line-height:1.5;margin-bottom:14px}
+
+/* ═══════════════════════════ FOOTER ═══════════════════════════ */
+footer{border-top:1px solid var(--br1);padding:40px clamp(20px,5vw,80px);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.f-brand{font-size:14.5px;font-weight:700;letter-spacing:-.4px;color:var(--t2)}
+.f-copy{font-size:12.5px;color:var(--t4)}
+
+/* ═══════════════════════════ RING SVG ═══════════════════════════ */
+.ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--bg4);stroke-width:4}
+.ring-fill{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;stroke-dasharray:138.2;stroke-dashoffset:138.2;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}
+
+/* ═══════════════════════════ TOAST ═══════════════════════════ */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%)translateY(40px);opacity:0;background:var(--bg3);border:1px solid var(--br2);color:var(--t1);padding:9px 18px;border-radius:var(--r1);font-size:13px;font-weight:500;box-shadow:var(--sh2);z-index:9999;white-space:nowrap;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translateX(-50%)translateY(0);opacity:1}
+
+/* ═══════════════════════════ UTILS ═══════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav id="mainNav" style="display:none">
+  <div class="nav-brand">Blueprint<span class="nav-dot"></span></div>
+  <div class="nav-r">
+    <button class="nav-btn" onclick="confirmReset()" style="color:var(--t3)">↺ Reset</button>
+    <button class="nav-btn" onclick="openDreamModal()">✦ Đổi lộ trình</button>
+    <button class="nav-btn primary" onclick="scrollTo({top:document.getElementById('secGoals').offsetTop-60,behavior:'smooth'})">Mục tiêu</button>
+  </div>
+</nav>
+
+<!-- ══════════ SETUP WIZARD ══════════ -->
+<div id="wizard">
+  <div class="wiz-box">
+
+    <!-- Step 1: Name -->
+    <div class="wiz-step active" id="ws1">
+      <div class="wiz-progress"><div class="wiz-p-dot on"></div><div class="wiz-p-dot"></div><div class="wiz-p-dot"></div></div>
+      <div class="wiz-eyebrow">Bước 1 / 3 · Cá nhân hoá</div>
+      <h1 class="wiz-title">Xin chào,<br><em>bạn là ai?</em></h1>
+      <p class="wiz-sub">Hãy để Blueprint hiểu bạn — để lộ trình thực sự là của bạn, không phải của ai khác.</p>
+      <input class="wiz-input" id="wizName" placeholder="Tên của bạn…" maxlength="40"/>
+      <input class="wiz-input" id="wizRole" placeholder="Bạn đang là… (VD: Học sinh lớp 11, Sinh viên năm 1…)" maxlength="60"/>
+      <p class="wiz-hint">Thông tin này chỉ lưu trên trình duyệt của bạn.</p>
+      <div class="wiz-actions">
+        <button class="btn-wiz" onclick="wizNext(2)">Tiếp theo →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Dream -->
+    <div class="wiz-step" id="ws2">
+      <div class="wiz-progress"><div class="wiz-p-dot on"></div><div class="wiz-p-dot on"></div><div class="wiz-p-dot"></div></div>
+      <div class="wiz-eyebrow">Bước 2 / 3 · Lĩnh vực nghề nghiệp</div>
+      <h1 class="wiz-title">Bạn muốn<br>trở thành <em>ai?</em></h1>
+      <p class="wiz-sub">Chọn nhanh từ danh mục bên dưới hoặc tự nhập ước mơ của bạn.</p>
+      <input class="wiz-input italic" id="wizDream" placeholder="VD: Kỹ sư AI, Bác sĩ, Nhà thiết kế…" maxlength="100"/>
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:28px">
+
+        <div>
+          <div style="font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">💻 Công nghệ & AI</div>
+          <div class="wiz-examples">
+            <button class="ex-pill" onclick="setDream('Kỹ sư AI / Machine Learning')">🤖 Kỹ sư AI</button>
+            <button class="ex-pill" onclick="setDream('Kỹ sư phần mềm Full-stack')">💻 Full-stack Dev</button>
+            <button class="ex-pill" onclick="setDream('Data Scientist / Phân tích dữ liệu')">📊 Data Scientist</button>
+            <button class="ex-pill" onclick="setDream('Chuyên gia An ninh mạng Cybersecurity')">🔐 Cybersecurity</button>
+            <button class="ex-pill" onclick="setDream('Kỹ sư Blockchain / Web3')">⛓ Blockchain</button>
+            <button class="ex-pill" onclick="setDream('Kỹ sư Robotics & Tự động hóa')">🦾 Robotics</button>
+            <button class="ex-pill" onclick="setDream('Cloud Engineer / DevOps')">☁️ Cloud/DevOps</button>
+            <button class="ex-pill" onclick="setDream('Game Developer / Unity')">🎮 Game Dev</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">🎨 Sáng tạo & Thiết kế</div>
+          <div class="wiz-examples">
+            <button class="ex-pill" onclick="setDream('Nhà thiết kế UI/UX chuyên nghiệp')">🎨 UI/UX Designer</button>
+            <button class="ex-pill" onclick="setDream('Nhà thiết kế đồ họa & Brand')">✏️ Graphic Designer</button>
+            <button class="ex-pill" onclick="setDream('Motion Designer & Video Creator')">🎬 Motion Design</button>
+            <button class="ex-pill" onclick="setDream('Kiến trúc sư & Thiết kế nội thất')">🏛 Kiến trúc sư</button>
+            <button class="ex-pill" onclick="setDream('Nhiếp ảnh gia chuyên nghiệp')">📷 Nhiếp ảnh</button>
+            <button class="ex-pill" onclick="setDream('Content Creator & Influencer')">🌟 Content Creator</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">🏥 Y tế & Sức khỏe</div>
+          <div class="wiz-examples">
+            <button class="ex-pill" onclick="setDream('Bác sĩ đa khoa / chuyên khoa')">🏥 Bác sĩ</button>
+            <button class="ex-pill" onclick="setDream('Dược sĩ lâm sàng')">💊 Dược sĩ</button>
+            <button class="ex-pill" onclick="setDream('Nha sĩ chuyên nghiệp')">🦷 Nha sĩ</button>
+            <button class="ex-pill" onclick="setDream('Kỹ sư Y sinh / Công nghệ Y tế')">🧬 Y sinh học</button>
+            <button class="ex-pill" onclick="setDream('Chuyên gia Tâm lý học lâm sàng')">🧠 Tâm lý học</button>
+            <button class="ex-pill" onclick="setDream('Chuyên gia Dinh dưỡng & Sức khỏe')">🥗 Dinh dưỡng</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">💼 Kinh doanh & Tài chính</div>
+          <div class="wiz-examples">
+            <button class="ex-pill" onclick="setDream('Doanh nhân khởi nghiệp Startup')">🚀 Startup Founder</button>
+            <button class="ex-pill" onclick="setDream('Chuyên gia Marketing Digital')">📣 Digital Marketing</button>
+            <button class="ex-pill" onclick="setDream('Nhà phân tích tài chính / CFA')">📈 Finance Analyst</button>
+            <button class="ex-pill" onclick="setDream('Product Manager tại công ty tech')">📦 Product Manager</button>
+            <button class="ex-pill" onclick="setDream('Chuyên gia tư vấn quản lý McKinsey')">🏆 Management Consultant</button>
+            <button class="ex-pill" onclick="setDream('Nhà đầu tư & Quản lý quỹ')">💹 Investment / VC</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">⚖️ Pháp lý · 🎓 Giáo dục · 🌍 Khoa học</div>
+          <div class="wiz-examples">
+            <button class="ex-pill" onclick="setDream('Luật sư quốc tế')">⚖️ Luật sư</button>
+            <button class="ex-pill" onclick="setDream('Giáo viên / Giảng viên đại học')">🎓 Giáo dục</button>
+            <button class="ex-pill" onclick="setDream('Nhà nghiên cứu khoa học / Tiến sĩ')">🔬 Nghiên cứu khoa học</button>
+            <button class="ex-pill" onclick="setDream('Kỹ sư môi trường & Năng lượng xanh')">🌱 Năng lượng xanh</button>
+            <button class="ex-pill" onclick="setDream('Nhà ngoại giao / Quan hệ quốc tế')">🌍 Ngoại giao</button>
+            <button class="ex-pill" onclick="setDream('Phi công thương mại')">✈️ Phi công</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="wiz-actions">
+        <button class="btn-wiz" onclick="wizNext(3)">Tạo lộ trình →</button>
+        <button class="btn-wiz ghost" onclick="wizNext(1)">← Quay lại</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Year/Class -->
+    <div class="wiz-step" id="ws3">
+      <div class="wiz-progress"><div class="wiz-p-dot on"></div><div class="wiz-p-dot on"></div><div class="wiz-p-dot on"></div></div>
+      <div class="wiz-eyebrow">Bước 3 / 3 · Thời gian</div>
+      <h1 class="wiz-title">Lộ trình<br><em>bắt đầu từ đây.</em></h1>
+      <p class="wiz-sub">Nhập năm bắt đầu và khởi động ngay — bạn luôn có thể chỉnh sửa sau.</p>
+      <input class="wiz-input" id="wizYear" type="number" placeholder="Năm bắt đầu (VD: 2024)" min="2020" max="2035"/>
+      <p class="wiz-hint">Blueprint sẽ tự động tạo lộ trình 3 năm cho ước mơ của bạn. Mọi thứ đều có thể chỉnh sửa sau.</p>
+      <div class="wiz-actions">
+        <button class="btn-wiz" onclick="finishWizard()">Bắt đầu hành trình ✦</button>
+        <button class="btn-wiz ghost" onclick="wizNext(2)">← Quay lại</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+
+  <!-- HERO -->
+  <div class="app-hero" id="appHero">
+    <div class="hero-badge">✦ Lộ trình đang chạy</div>
+    <h1 id="heroTitle">Thiết kế tương lai của bạn.</h1>
+    <p id="heroSub">Lộ trình 3 năm cá nhân hoá — được xây dựng xung quanh ước mơ của bạn.</p>
+    <div class="hero-actions">
+      <button class="btn-hero-p" onclick="scrollTo({top:document.getElementById('secTimeline').offsetTop-60,behavior:'smooth'})">Xem lộ trình của tôi →</button>
+      <button class="btn-hero-s" onclick="openDreamModal()">✦ Thay đổi ước mơ</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <hr class="sect-divider"/>
+  <section class="sect" id="secDash">
+    <div class="sect-lbl">Tổng quan</div>
+    <h2 class="sect-h2">Dashboard cá nhân</h2>
+    <p class="sect-p">Theo dõi tiến độ lộ trình của bạn theo thời gian thực.</p>
+    <div class="dash-grid" id="dashGrid"><!-- JS --></div>
+  </section>
+
+  <!-- TIMELINE -->
+  <hr class="sect-divider"/>
+  <section class="sect" id="secTimeline">
+    <div class="sect-lbl">Lộ trình</div>
+    <h2 class="sect-h2" id="tlTitle">3 năm · 1 hành trình</h2>
+    <p class="sect-p" id="tlSub">Mỗi năm là một chương — được thiết kế riêng cho ước mơ của bạn.</p>
+    <div class="tl-container" id="tlContainer"><!-- JS --></div>
+  </section>
+
+  <!-- GOALS -->
+  <hr class="sect-divider"/>
+  <section class="sect" id="secGoals">
+    <div class="sect-lbl">Tháng này</div>
+    <h2 class="sect-h2">Mục tiêu hàng tháng</h2>
+    <p class="sect-p">Những hành động nhỏ được thực hiện nhất quán tạo ra kết quả lớn.</p>
+    <div class="goals-layout">
+      <div class="goals-panel">
+        <div class="goals-ph">
+          <span class="goals-ph-title">Danh sách mục tiêu</span>
+          <span class="goals-badge" id="goalsBadge">0 / 0</span>
+        </div>
+        <div id="goalsList"><!-- JS --></div>
+        <div class="goals-add">
+          <input class="g-input" id="newGoalTxt" placeholder="Thêm mục tiêu mới…" maxlength="80"/>
+          <button class="g-add-btn" onclick="addGoal()">Thêm</button>
+        </div>
+      </div>
+      <div class="goals-summary">
+        <div class="gs-t">Tiến độ hoàn thành</div>
+        <div class="gs-big" id="gsPct">0<span>%</span></div>
+        <div class="gs-bar-wrap">
+          <div class="gs-bar-meta"><span>Mục tiêu tháng</span><span id="gsFrac">0/0</span></div>
+          <div class="gs-bar"><div class="gs-fill" id="gsFill" style="width:0%"></div></div>
+        </div>
+        <div style="border-top:1px solid var(--br1);padding-top:16px;margin-top:4px">
+          <div class="gs-t" style="margin-bottom:10px">Thống kê</div>
+          <div style="display:flex;flex-direction:column;gap:8px" id="gsStats"><!-- JS --></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI COACH -->
+  <hr class="sect-divider"/>
+  <section class="sect" id="secAI">
+    <div class="sect-lbl">Trí tuệ nhân tạo · GPT-4o mini</div>
+    <h2 class="sect-h2">AI Expert Coach</h2>
+    <p class="sect-p">Được hỗ trợ bởi GPT-4o mini — hỏi bất cứ điều gì, nhận câu trả lời như chuyên gia thực thụ.</p>
+    <div class="ai-wrap">
+      <div class="ai-intro">
+        <h3>Chuyên gia tư vấn cá nhân.</h3>
+        <p>Được vận hành bởi <strong style="color:var(--t1)">GPT-4o mini</strong> — AI hiểu sâu bối cảnh lộ trình của bạn, đưa ra phân tích sắc bén, lý luận thuyết phục và hành động cụ thể — không đáp lại theo công thức.</p>
+        <ul class="ai-caps">
+          <li class="ai-cap"><span class="ai-cap-ic">🎯</span>Phân tích vấn đề & đưa ra hướng đi rõ ràng</li>
+          <li class="ai-cap"><span class="ai-cap-ic">⚡</span>Chiến lược thực chiến, không nói chung chung</li>
+          <li class="ai-cap"><span class="ai-cap-ic">🧠</span>Lập luận có căn cứ, thuyết phục & có chiều sâu</li>
+          <li class="ai-cap"><span class="ai-cap-ic">🗺</span>Điều chỉnh lộ trình theo tình huống thực tế</li>
+          <li class="ai-cap"><span class="ai-cap-ic">💡</span>Gợi ý đột phá từ góc nhìn chuyên gia</li>
+        </ul>
+        <div style="margin-top:20px;padding:12px 16px;background:var(--bg2);border:1px solid var(--br2);border-radius:var(--r2)">
+          <div style="font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-bottom:8px">🔑 API Key OpenAI</div>
+          <div style="display:flex;gap:8px">
+            <input class="ai-ta" id="apiKeyInput" type="password" placeholder="sk-..." style="flex:1;border-radius:8px;min-height:auto;padding:8px 12px;font-size:13px" oninput="saveApiKey(this.value)"/>
+          </div>
+          <div style="font-size:11px;color:var(--t4);margin-top:6px;line-height:1.5">Key chỉ lưu trong trình duyệt của bạn. Lấy key tại <a href="https://platform.openai.com/api-keys" target="_blank" style="color:var(--blue)">platform.openai.com</a></div>
+        </div>
+      </div>
+      <div class="ai-chat-box">
+        <div class="ai-head">
+          <div class="ai-av" style="font-size:15px">🤖</div>
+          <div>
+            <div class="ai-n">GPT-4o mini · Expert Coach</div>
+            <div class="ai-s"><span class="ai-sdot"></span><span id="aiStatus">Sẵn sàng</span></div>
+          </div>
+          <div style="margin-left:auto;font-size:10.5px;color:var(--t4);background:var(--bg3);border:1px solid var(--br1);padding:3px 9px;border-radius:99px">OpenAI</div>
+        </div>
+        <div class="ai-msgs" id="aiMsgs"></div>
+        <div class="ai-suggs" id="aiSuggs">
+          <button class="ai-sugg" onclick="sendQ('Tôi nên ưu tiên kỹ năng nào nhất?')">🎯 Kỹ năng ưu tiên</button>
+          <button class="ai-sugg" onclick="sendQ('Làm sao duy trì động lực khi khó khăn?')">💪 Vượt khó</button>
+          <button class="ai-sugg" onclick="sendQ('Cho tôi lời khuyên quản lý thời gian hiệu quả')">⏱ Quản lý thời gian</button>
+        </div>
+        <div class="ai-inrow">
+          <textarea class="ai-ta" id="aiIn" placeholder="Hỏi về lộ trình của bạn…" rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI()}"
+            oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+          <button class="ai-send" onclick="sendAI()"><svg viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTES -->
+  <div class="quotes-sect">
+    <div class="quotes-inner">
+      <div class="quotes-lbl">Tư duy chiến lược</div>
+      <div class="quotes-grid">
+        <div class="qcard"><span class="q-icon">◐</span><p class="q-text">"Đừng đặt mục tiêu dễ để hoàn thành. Hãy đặt mục tiêu đủ lớn để thay đổi bạn trong quá trình theo đuổi."</p><div class="q-author">— Jim Rohn</div></div>
+        <div class="qcard"><span class="q-icon">◑</span><p class="q-text">"Chúng ta đánh giá quá cao những gì có thể làm trong một năm — và đánh giá quá thấp trong mười năm."</p><div class="q-author">— Bill Gates</div></div>
+        <div class="qcard"><span class="q-icon">◒</span><p class="q-text">"Tương lai thuộc về những người tin vào vẻ đẹp của ước mơ và dũng cảm hành động để biến chúng thành hiện thực."</p><div class="q-author">— Eleanor Roosevelt</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer><div class="f-brand">Blueprint ◦</div><div class="f-copy">Lưu tự động · Không cần đăng nhập</div></footer>
+</div>
+
+<!-- ══════════ MODAL EDIT DREAM ══════════ -->
+<div class="modal-ov" id="dreamModal" onclick="if(event.target===this)closeModal('dreamModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">✦ Thay đổi lộ trình & Nghề nghiệp</span>
+      <button class="modal-close" onclick="closeModal('dreamModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-warn">⚠️ Thay đổi ước mơ sẽ tạo lại toàn bộ lộ trình 3 năm. Tiến độ hiện tại sẽ được reset.</div>
+      <div class="fg"><label class="fl">Ước mơ / Mục tiêu lớn nhất</label>
+        <input class="fi" id="editDream" placeholder="VD: Trở thành bác sĩ, Kỹ sư AI tại Google…"/>
+      </div>
+      <div style="font-size:11px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Hoặc chọn nhanh ngành nghề</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Kỹ sư AI / Machine Learning'">🤖 AI Engineer</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Data Scientist / Phân tích dữ liệu'">📊 Data Scientist</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Chuyên gia An ninh mạng Cybersecurity'">🔐 Cybersecurity</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Kỹ sư phần mềm Full-stack'">💻 Full-stack Dev</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Kỹ sư Blockchain / Web3'">⛓ Blockchain</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Cloud Engineer / DevOps'">☁️ Cloud/DevOps</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Game Developer / Unity'">🎮 Game Dev</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Nhà thiết kế UI/UX chuyên nghiệp'">🎨 UI/UX</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Motion Designer & Video Creator'">🎬 Motion</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Kiến trúc sư & Thiết kế nội thất'">🏛 Kiến trúc</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Content Creator & Influencer'">🌟 Creator</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Bác sĩ đa khoa / chuyên khoa'">🏥 Bác sĩ</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Dược sĩ lâm sàng'">💊 Dược sĩ</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Chuyên gia Tâm lý học lâm sàng'">🧠 Tâm lý</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Doanh nhân khởi nghiệp Startup'">🚀 Startup</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Chuyên gia Marketing Digital'">📣 Marketing</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Nhà phân tích tài chính / CFA'">📈 Finance</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Product Manager tại công ty tech'">📦 PM</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Chuyên gia tư vấn quản lý McKinsey'">🏆 Consultant</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Luật sư quốc tế'">⚖️ Luật sư</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Nhà nghiên cứu khoa học / Tiến sĩ'">🔬 PhD</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Kỹ sư môi trường & Năng lượng xanh'">🌱 Green Energy</button>
+        <button class="ex-pill" onclick="document.getElementById('editDream').value='Phi công thương mại'">✈️ Phi công</button>
+      </div>
+      <div class="fg"><label class="fl">Tên của bạn</label>
+        <input class="fi" id="editName" placeholder="Tên của bạn"/>
+      </div>
+      <div class="fg"><label class="fl">Vai trò hiện tại</label>
+        <input class="fi" id="editRole" placeholder="Học sinh lớp 11, Sinh viên năm 1…"/>
+      </div>
+      <button class="btn-save" onclick="saveDreamChange()">Tạo lại lộ trình mới ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL EDIT TIMELINE YEAR ══════════ -->
+<div class="modal-ov" id="tlModal" onclick="if(event.target===this)closeModal('tlModal')">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title" id="tlModalTitle">Chỉnh sửa lộ trình</span>
+      <button class="modal-close" onclick="closeModal('tlModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">Tiêu đề năm</label><input class="fi" id="teTitle" placeholder="VD: Xây nền tảng"/></div>
+      <div class="fg"><label class="fl">Mô tả ngắn</label><textarea class="fi fi-ta" id="teSub" placeholder="Mô tả chiến lược năm này…" rows="2"></textarea></div>
+      <div class="fg"><label class="fl">Mục tiêu chính (mỗi dòng 1 mục tiêu)</label><textarea class="fi fi-ta" id="teGoals" rows="4"></textarea></div>
+      <div class="fg"><label class="fl">Kỹ năng cần học (mỗi dòng 1 kỹ năng)</label><textarea class="fi fi-ta" id="teSkills" rows="4"></textarea></div>
+      <div class="fg"><label class="fl">Cột mốc quan trọng (mỗi dòng 1 cột mốc)</label><textarea class="fi fi-ta" id="teMilestones" rows="4"></textarea></div>
+      <div class="fg"><label class="fl">Tiến độ (%)</label>
+        <div class="fi-row">
+          <input class="fi" id="teProgress" type="range" min="0" max="100" style="padding:10px 4px;background:none;border:none;flex:1;accent-color:var(--blue)"/>
+          <input class="fi" id="teProgressVal" type="number" min="0" max="100" style="width:70px;text-align:center"/>
+        </div>
+      </div>
+      <input type="hidden" id="teYearIdx"/>
+      <button class="btn-save" onclick="saveTlEdit()">Lưu thay đổi ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL RESET ══════════ -->
+<div class="modal-ov" id="resetModal" onclick="if(event.target===this)closeModal('resetModal')">
+  <div class="modal-box" style="max-width:400px">
+    <div class="modal-head">
+      <span class="modal-title">↺ Reset toàn bộ</span>
+      <button class="modal-close" onclick="closeModal('resetModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-warn" style="background:rgba(255,59,48,.08);border-color:rgba(255,59,48,.2);color:#ff3b30">
+        ⚠️ Hành động này sẽ <strong>xóa toàn bộ</strong> lộ trình, mục tiêu, tiến độ và bắt đầu lại từ đầu. Không thể hoàn tác.
+      </div>
+      <p style="font-size:13.5px;color:var(--t2);margin-bottom:20px;line-height:1.6">Bạn có thể chọn nghề nghiệp mới hoàn toàn và tạo lộ trình mới từ hơn <strong style="color:var(--t1)">30 ngành nghề tương lai</strong>.</p>
+      <div style="display:flex;gap:10px">
+        <button style="flex:1;background:#ff3b30;color:#fff;border:none;padding:12px;border-radius:var(--r1);font-size:14px;font-weight:700;cursor:pointer" onclick="doReset()">Xác nhận Reset ↺</button>
+        <button class="btn-wiz ghost" style="flex:1;padding:12px;font-size:14px" onclick="closeModal('resetModal')">Hủy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   DATA & STORAGE
+══════════════════════════════════════════════════ */
+const STORE = 'blueprint_v4';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORE)) || null; } catch { return null; }
+}
+function saveState() {
+  localStorage.setItem(STORE, JSON.stringify(state));
+}
+
+/* ══════════════════════════════════════════════════
+   ROADMAP GENERATOR — 20+ Ngành nghề tương lai
+══════════════════════════════════════════════════ */
+function generateRoadmap(dream, startYear) {
+  const d = dream.toLowerCase();
+  const y = parseInt(startYear) || new Date().getFullYear();
+
+  // Tech & AI
+  if (/ai|machine learning|deep learning|ml engineer/.test(d))       return aiMap(y, dream);
+  if (/data scient|phân tích dữ liệu|data analyst/.test(d))          return dataMap(y, dream);
+  if (/cybersecurity|an ninh mạng|bảo mật/.test(d))                  return cyberMap(y, dream);
+  if (/blockchain|web3|crypto|nft/.test(d))                          return blockchainMap(y, dream);
+  if (/robotics|robot|tự động hóa|automation/.test(d))               return roboticsMap(y, dream);
+  if (/cloud|devops|sre|aws|gcp/.test(d))                            return cloudMap(y, dream);
+  if (/game dev|game developer|unity|unreal/.test(d))                return gameMap(y, dream);
+  if (/kỹ sư|lập trình|developer|phần mềm|code|công nghệ|it|full.stack/.test(d)) return engMap(y, dream);
+
+  // Creative
+  if (/ui.ux|ux designer|product design/.test(d))                    return uxMap(y, dream);
+  if (/motion|video creator|video editor/.test(d))                   return motionMap(y, dream);
+  if (/kiến trúc|architect|nội thất/.test(d))                        return archMap(y, dream);
+  if (/nhiếp ảnh|photographer/.test(d))                              return photoMap(y, dream);
+  if (/content creator|influencer|youtuber|tiktoker/.test(d))        return contentMap(y, dream);
+  if (/thiết kế|nghệ thuật|designer|họa sĩ|âm nhạc|graphic/.test(d)) return artMap(y, dream);
+
+  // Health
+  if (/bác sĩ|y khoa|y tế|physician/.test(d))                        return medMap(y, dream);
+  if (/dược|pharmacist/.test(d))                                     return pharmaMap(y, dream);
+  if (/nha sĩ|dentist/.test(d))                                      return dentMap(y, dream);
+  if (/y sinh|biomedical|công nghệ y tế/.test(d))                    return biomedMap(y, dream);
+  if (/tâm lý|psycholog/.test(d))                                    return psychMap(y, dream);
+  if (/dinh dưỡng|nutrition/.test(d))                                return nutriMap(y, dream);
+
+  // Business
+  if (/startup|khởi nghiệp|doanh nhân|founder/.test(d))              return bizMap(y, dream);
+  if (/marketing|digital marketing/.test(d))                         return mktMap(y, dream);
+  if (/tài chính|finance|cfa|ngân hàng/.test(d))                     return finMap(y, dream);
+  if (/product manager|pm |quản lý sản phẩm/.test(d))               return pmMap(y, dream);
+  if (/consultant|tư vấn|mckinsey|bcg/.test(d))                      return consultMap(y, dream);
+  if (/đầu tư|investment|vc|quỹ/.test(d))                            return investMap(y, dream);
+
+  // Others
+  if (/luật|law/.test(d))                                            return lawMap(y, dream);
+  if (/giáo viên|giảng viên|sư phạm|giáo dục/.test(d))              return teachMap(y, dream);
+  if (/nghiên cứu|tiến sĩ|phd|research/.test(d))                    return researchMap(y, dream);
+  if (/môi trường|năng lượng xanh|green energy|sustainability/.test(d)) return greenMap(y, dream);
+  if (/ngoại giao|diplomat|quan hệ quốc tế/.test(d))                 return dipMap(y, dream);
+  if (/phi công|pilot|aviation/.test(d))                             return pilotMap(y, dream);
+
+  return defaultMap(y, dream);
+}
+
+/* ─── HELPERS ─── */
+function rm(y,m,title,sub,goals,skills,milestones){
+  return {year:m,label:`Năm 0${m} · ${y+m-1}`,title,sub,goals,skills,milestones,progress:0};
+}
+
+/* ─── 1. AI / MACHINE LEARNING ─── */
+function aiMap(y,d){return[
+  rm(y,1,'Toán học & Python nền tảng','Không có AI nào mạnh nếu nền tảng toán yếu. Đây là năm quan trọng nhất — đầu tư vào toán và Python.',
+    ['Hoàn thành Python cho khoa học dữ liệu','Nắm vững Đại số tuyến tính & Xác suất thống kê','Build 3 project ML đầu tay (regression, classification, clustering)','Tham gia Kaggle và hoàn thành 2 competition'],
+    ['Python (NumPy, Pandas, Matplotlib)','Đại số tuyến tính','Xác suất & Thống kê','Scikit-learn','SQL cơ bản','Git & Jupyter'],
+    [`T3/${y}: Hoàn thành Python cơ bản có chứng chỉ`,`T6/${y}: Kaggle competition đầu tiên`,`T9/${y}: 3 ML project trên GitHub`,`T12/${y}: IELTS 7.0+ hoặc tương đương`]),
+  rm(y,2,'Deep Learning & Thực chiến','Từ ML truyền thống bước vào deep learning. Neural network, NLP, Computer Vision — chọn hướng chuyên sâu.',
+    ['Master TensorFlow hoặc PyTorch','Build project NLP hoặc Computer Vision thực tế','Đọc và implement 3 paper nghiên cứu','Có internship tại công ty AI / Research lab'],
+    ['TensorFlow / PyTorch','Neural Networks & CNNs','NLP & Transformers','Computer Vision','MLOps cơ bản','Tiếng Anh kỹ thuật'],
+    [`T2/${y+1}: Deep learning project đầu tiên deploy`,`T5/${y+1}: Paper implementation trên GitHub`,`T8/${y+1}: Nhận internship AI engineer`,`T12/${y+1}: Chứng chỉ TensorFlow hoặc AWS ML`]),
+  rm(y,3,'LLMs, MLOps & Career Launch','Thời đại LLM đang bùng nổ. Master prompt engineering, fine-tuning, và deploy AI vào production.',
+    ['Fine-tune LLM cho ứng dụng thực tế','Build AI product có người dùng thực','Chứng chỉ MLOps / Cloud AI chuyên ngành','Nhận offer AI Engineer / Research tại công ty top'],
+    ['LLMs & Prompt Engineering','Fine-tuning & RAG','MLOps & Model serving','Docker & Kubernetes','System design cho AI','Research writing'],
+    [`T2/${y+2}: AI product đầu tiên có user thực`,`T5/${y+2}: Paper hoặc blog kỹ thuật được chia sẻ`,`T8/${y+2}: Offer từ công ty AI top`,`T12/${y+2}: Senior AI Engineer path rõ ràng`])
+];}
+
+/* ─── 2. DATA SCIENTIST ─── */
+function dataMap(y,d){return[
+  rm(y,1,'SQL, Python & Tư duy phân tích','Data là dầu mỏ của thế kỷ 21. Người khai thác dầu giỏi cần công cụ đúng và tư duy sắc bén.',
+    ['Master SQL từ cơ bản đến query phức tạp','Python với Pandas, NumPy, Seaborn','Xây 3 project phân tích dữ liệu thực tế','Làm quen với Tableau hoặc Power BI'],
+    ['SQL nâng cao','Python Data Analysis','Statistics & Probability','Tableau / Power BI','Excel nâng cao','Data storytelling'],
+    [`T3/${y}: SQL certification`,`T6/${y}: Portfolio 3 analysis project`,`T9/${y}: Kaggle Notebook có upvote`,`T12/${y}: Internship data analyst`]),
+  rm(y,2,'Machine Learning & Business Intelligence','Từ analyst lên scientist. Học ML để predict, không chỉ describe.',
+    ['Scikit-learn và các mô hình ML cơ bản','Build dashboard BI cho business thực tế','A/B Testing và thống kê suy luận','Internship Data Analyst/Scientist'],
+    ['Scikit-learn','A/B Testing','Business Intelligence','Feature Engineering','Statistical Testing','Communication kết quả'],
+    [`T2/${y+1}: BI Dashboard live cho tổ chức`,`T5/${y+1}: ML model đầu tiên trong production`,`T8/${y+1}: Internship Data team`,`T12/${y+1}: 1000+ views Kaggle/Medium`]),
+  rm(y,3,'Advanced Analytics & Career','Dữ liệu không có giá trị nếu không kể được câu chuyện. Master storytelling + advanced techniques.',
+    ['Deep dive NLP hoặc Time Series chuyên sâu','Build end-to-end data pipeline','Chứng chỉ Google Data Analytics / dbt','Offer Data Scientist tại tech company'],
+    ['Advanced ML','Cloud Data Platform (BigQuery/Redshift)','dbt & Data Engineering','Spark cơ bản','Executive presentations','Mentoring'],
+    [`T2/${y+2}: Cloud data cert`,`T5/${y+2}: End-to-end pipeline production`,`T8/${y+2}: Data Scientist offer`,`T12/${y+2}: Lead data project công ty`])
+];}
+
+/* ─── 3. CYBERSECURITY ─── */
+function cyberMap(y,d){return[
+  rm(y,1,'Networking & Linux Foundation','Không hiểu mạng thì không hiểu được cách tấn công hay phòng thủ. Đây là nền tảng không thể bỏ qua.',
+    ['Hoàn thành CompTIA Network+ hoặc CCNA','Thành thạo Linux terminal và scripting','Học cơ bản về mã hóa và cryptography','Setup home lab với máy ảo Kali Linux'],
+    ['TCP/IP & Networking','Linux command line','Python scripting','Cryptography cơ bản','Wireshark & tcpdump','Bash scripting'],
+    [`T3/${y}: CompTIA Security+`,`T6/${y}: Home lab Kali Linux running`,`T9/${y}: CTF (Capture the Flag) đầu tiên`,`T12/${y}: Network+ cert`]),
+  rm(y,2,'Ethical Hacking & Defense','Học tấn công để biết cách phòng thủ. CEH hay OSCP là chuẩn mực toàn cầu.',
+    ['Hoàn thành CEH hoặc bắt đầu OSCP path','Pentest các target trên HackTheBox / TryHackMe','Tìm bug bounty đầu tiên','Tham gia SOC hoặc Blue team internship'],
+    ['Penetration Testing','Web App Security (OWASP)','Metasploit & Burp Suite','Incident Response','SIEM & Log Analysis','Malware Analysis cơ bản'],
+    [`T2/${y+1}: CEH certified`,`T5/${y+1}: Bug bounty reward đầu tiên`,`T8/${y+1}: Internship SOC analyst`,`T12/${y+1}: OSCP hoặc eJPT cert`]),
+  rm(y,3,'Specialization & Industry Recognition','Chuyên sâu vào 1 domain: cloud security, malware, forensics, red team. Trở thành chuyên gia được trả lương cao.',
+    ['Chứng chỉ CISSP hoặc OSCP hoàn chỉnh','Chuyên sâu Cloud Security (AWS/Azure)','Trình bày nghiên cứu tại DEF CON / Black Hat','Offer Security Engineer tại Big Tech / Bank'],
+    ['Cloud Security','CISSP / OSCP','Threat Intelligence','Red Team / Purple Team','Security Architecture','Compliance & Risk'],
+    [`T2/${y+2}: CISSP hoặc OSCP pass`,`T5/${y+2}: Talk tại security conference`,`T8/${y+2}: Security Engineer offer`,`T12/${y+2}: $100K+ path rõ ràng`])
+];}
+
+/* ─── 4. BLOCKCHAIN ─── */
+function blockchainMap(y,d){return[
+  rm(y,1,'Crypto Foundation & Solidity','Web3 không phải hype — đó là internet thế hệ mới. Bắt đầu từ lý thuyết đến code smart contract.',
+    ['Hiểu Bitcoin & Ethereum ở cấp độ protocol','Học Solidity và viết smart contract đầu tiên','Deploy contract trên testnet','Đọc whitepaper Bitcoin & Ethereum gốc'],
+    ['Solidity','Ethereum & EVM','Smart contract security','JavaScript / TypeScript','Web3.js / Ethers.js','Hardhat / Foundry'],
+    [`T3/${y}: Smart contract đầu tiên trên testnet`,`T6/${y}: ERC-20 token tự deploy`,`T9/${y}: Tham gia hackathon Web3`,`T12/${y}: 5 smart contract audit cơ bản`]),
+  rm(y,2,'DeFi, NFT & Real Projects','Hiểu DeFi protocol và build dApp thực tế. Đây là nơi value thực sự nằm.',
+    ['Build DeFi lending/DEX protocol mini','Smart contract audit cơ bản với Slither','Tham gia Web3 hackathon và đoạt giải','Internship/grant tại Web3 project'],
+    ['DeFi Protocols','NFT contracts (ERC-721)','Contract auditing','IPFS & Decentralized storage','Layer 2 Solutions','Tokenomics'],
+    [`T2/${y+1}: DeFi dApp live trên testnet`,`T5/${y+1}: Web3 hackathon prize`,`T8/${y+1}: Bug bounty smart contract`,`T12/${y+1}: Audit report published`]),
+  rm(y,3,'L2, ZK-Proofs & Web3 Career','Zero Knowledge và Layer 2 là tương lai blockchain. Early mover advantage cực lớn.',
+    ['Nghiên cứu ZK-SNARK / ZK-STARK','Contribute vào layer 2 protocol','Full-time tại Web3 company hoặc protocol','Build protocol có TVL thực tế'],
+    ['ZK-Proofs','Layer 2 (Optimism/Arbitrum/zkSync)','Rust (Substrate)','Protocol design','Token economics','DAO governance'],
+    [`T2/${y+2}: ZK project research published`,`T5/${y+2}: Core contributor L2 protocol`,`T8/${y+2}: Full-time Web3 job`,`T12/${y+2}: Protocol với user thực tế`])
+];}
+
+/* ─── 5. ROBOTICS ─── */
+function roboticsMap(y,d){return[
+  rm(y,1,'Cơ khí, Điện tử & Lập trình','Robot là sự giao thoa của 3 lĩnh vực. Bạn cần nền tảng tốt ở cả ba.',
+    ['Học C++ và Python cho embedded systems','Thi đấu robotics competition (VEX, FRC, Robocon)','Xây robot đầu tiên với Arduino/Raspberry Pi','Học CAD cơ bản (SolidWorks hoặc Fusion 360)'],
+    ['C++ / Python','Arduino & Raspberry Pi','Electronics cơ bản','CAD 3D modeling','Kinematics cơ bản','ROS (Robot Operating System)'],
+    [`T3/${y}: Robot Arduino đầu tiên hoàn chỉnh`,`T6/${y}: Tham gia robotics competition`,`T9/${y}: 3D print mechanical part tự thiết kế`,`T12/${y}: ROS project cơ bản`]),
+  rm(y,2,'Computer Vision & Control Systems','Mắt và não của robot. Computer Vision + Control là core của mọi autonomous system.',
+    ['Thành thạo ROS2 và simulation Gazebo','Build computer vision system nhận diện vật thể','Học PID control và motion planning','Internship/research tại robotics lab'],
+    ['ROS2','Computer Vision (OpenCV)','Control Theory & PID','SLAM','Gazebo simulation','Machine Learning cho robotics'],
+    [`T2/${y+1}: Autonomous robot simulation`,`T5/${y+1}: Computer vision demo thực tế`,`T8/${y+1}: Research lab internship`,`T12/${y+1}: Paper hoặc competition prize`]),
+  rm(y,3,'AI Robotics & Industry 4.0','Kết hợp AI + Robotics = tương lai. Cobots, surgical robots, autonomous vehicles — chọn ngách và đào sâu.',
+    ['Deep learning cho robotic perception','Contribute vào open source robotics project','Offer tại công ty robotics / automation','Research paper hoặc patent đầu tiên'],
+    ['Deep RL cho robotics','Manipulation & Grasping','Human-robot interaction','Isaac Sim / MuJoCo','Embedded AI','Systems integration'],
+    [`T2/${y+2}: AI robotics demo được chia sẻ`,`T5/${y+2}: Offer tại robotics company`,`T8/${y+2}: Patent hoặc paper submitted`,`T12/${y+2}: Lead robotics project`])
+];}
+
+/* ─── 6. CLOUD / DEVOPS ─── */
+function cloudMap(y,d){return[
+  rm(y,1,'Linux, Networking & Git','DevOps là nền tảng của mọi hệ thống hiện đại. Linux và networking là không thể thiếu.',
+    ['Thành thạo Linux admin cơ bản','Học Docker containerization','CI/CD pipeline đầu tiên với GitHub Actions','AWS Cloud Practitioner certification'],
+    ['Linux sysadmin','Docker','Git & GitHub','Bash scripting','Networking cơ bản','AWS fundamentals'],
+    [`T3/${y}: AWS Cloud Practitioner`,`T6/${y}: Docker project deploy`,`T9/${y}: CI/CD pipeline working`,`T12/${y}: Terraform cơ bản`]),
+  rm(y,2,'Kubernetes, IaC & Monitoring','Container orchestration và infrastructure as code là chuẩn công nghiệp.',
+    ['Master Kubernetes và Helm','Terraform infrastructure as code thực tế','Setup observability stack (Prometheus/Grafana)','AWS Solutions Architect Associate'],
+    ['Kubernetes & Helm','Terraform / Pulumi','Prometheus & Grafana','Ansible','AWS Advanced','Security in DevOps'],
+    [`T2/${y+1}: CKA (Kubernetes) certified`,`T5/${y+1}: Full IaC production environment`,`T8/${y+1}: AWS SAA certified`,`T12/${y+1}: Internship DevOps/SRE`]),
+  rm(y,3,'SRE, Platform Engineering & Scale','Senior DevOps không chỉ maintain — họ design hệ thống chịu hàng triệu users.',
+    ['AWS Solutions Architect Professional','Build platform engineering toolchain','SRE practices: SLO/SLI/error budget','Offer SRE/DevOps Engineer $80K+'],
+    ['Platform Engineering','SRE principles','Multi-cloud strategy','FinOps','Service mesh (Istio)','Chaos Engineering'],
+    [`T2/${y+2}: AWS SAP hoặc GCP Pro cert`,`T5/${y+2}: Platform serving 1M+ requests/day`,`T8/${y+2}: SRE offer tại tech company`,`T12/${y+2}: Cloud architect roadmap clear`])
+];}
+
+/* ─── 7. GAME DEVELOPER ─── */
+function gameMap(y,d){return[
+  rm(y,1,'Programming & Game Fundamentals','Học lập trình game không khác học viết — cần nền tảng vững trước khi kể câu chuyện lớn.',
+    ['Hoàn thành C# cơ bản và Unity fundamentals','Publish 1 mobile game đơn giản lên app store','Học game design principles (player psychology, loop)','Tham gia Global Game Jam hoặc Ludum Dare'],
+    ['C# / GDScript','Unity 3D / Godot','Game design theory','2D animation cơ bản','Physics & collision','Version control (Git)'],
+    [`T3/${y}: Hypercasual game đầu tiên publish`,`T6/${y}: Global Game Jam entry`,`T9/${y}: 3D platformer demo`,`T12/${y}: 500+ downloads game đầu tiên`]),
+  rm(y,2,'Advanced Systems & Portfolio','Gameplay systems, AI, shaders — đây là nơi game của bạn trở nên thực sự thú vị.',
+    ['Build combat system hoặc inventory system phức tạp','Học shader programming và visual effects','Multiplayer networking cơ bản với Mirror/Photon','Internship hoặc junior role tại game studio'],
+    ['Unity DOTS / ECS','Shader Graph','Multiplayer (Mirror/Photon)','Procedural generation','Game AI (FSM/BT)','Narrative design'],
+    [`T2/${y+1}: Online multiplayer game demo`,`T5/${y+1}: Shader portfolio`,`T8/${y+1}: Internship game studio`,`T12/${y+1}: Steam game released`]),
+  rm(y,3,'Shipping & Studio Career','Game hoàn chỉnh được ship là bằng chứng thuyết phục nhất. Không gì thay thế được.',
+    ['Ship game có revenue trên Steam/App Store','Build indie studio hoặc join AA/AAA studio','Community building cho game của bạn','GDC hoặc gaming conference networking'],
+    ['Live ops & analytics','Monetization strategy','Community management','Unreal Engine 5','VR/AR development','Game marketing'],
+    [`T2/${y+2}: Game $1000+ revenue milestone`,`T5/${y+2}: Gaming conference talk/booth`,`T8/${y+2}: Junior Dev offer tại studio top`,`T12/${y+2}: Indie studio hoặc AA career clear`])
+];}
+
+/* ─── 8. UX/UI DESIGNER ─── */
+function uxMap(y,d){return[
+  rm(y,1,'Design Thinking & Figma','UX không phải về làm đẹp — đó là về giải quyết vấn đề cho người dùng. Tư duy đó phải xây từ ngày 1.',
+    ['Master Figma ở cấp độ professional','Làm 3 UX case study đầy đủ quy trình','Học UX research: interview, usability test','Redesign 2 app thực tế và document đầy đủ'],
+    ['Figma & Prototyping','UX Research methods','Information Architecture','Usability Testing','Design Systems','Visual design fundamentals'],
+    [`T3/${y}: Figma portfolio 5 projects`,`T6/${y}: UX case study #1 published`,`T9/${y}: Usability test thực tế`,`T12/${y}: Design system cho 1 product`]),
+  rm(y,2,'Product Design & Industry Experience','Từ designer trở thành product thinker. UX tốt nhất khi hiểu cả business và tech.',
+    ['Internship hoặc freelance UX project thực tế','Học data analytics để hiểu user behavior','Hợp tác với developer để hiểu technical constraints','Build design system chuẩn enterprise'],
+    ['Product thinking','Quantitative UX (Analytics)','Design handoff (Zeplin/Tokens)','Accessibility (WCAG)','Motion design (After Effects)','A/B testing'],
+    [`T2/${y+1}: Internship tại product company`,`T5/${y+1}: Design system open source`,`T8/${y+1}: Redesign có measurable impact`,`T12/${y+1}: Portfolio được featured`]),
+  rm(y,3,'Senior UX & Thought Leadership','Sản phẩm tốt đến từ design tốt. Senior UX là người bridge business — user — engineering.',
+    ['Lead design cho product thực tế','Viết về UX được đọc nhiều (Medium/Substack)','Mentor junior designer','UX role tại FAANG/top tech company'],
+    ['Design leadership','Design strategy','Research operations','Cross-functional leadership','Generative AI trong design','Design ethics'],
+    [`T2/${y+2}: UX article 10K+ views`,`T5/${y+2}: Lead designer role`,`T8/${y+2}: FAANG/top co. offer`,`T12/${y+2}: Design team leadership`])
+];}
+
+/* ─── 9. MOTION DESIGN ─── */
+function motionMap(y,d){return[
+  rm(y,1,'After Effects & Animation Principles','12 nguyên tắc animation của Disney vẫn là chuẩn vàng. Học kỹ thuật mà không có tâm hồn sẽ tạo ra thứ trống rỗng.',
+    ['Master After Effects — keyframes đến expressions','Học 12 principles of animation','Tạo 20 animation snippet khác nhau','Làm 1 explainer video hoàn chỉnh'],
+    ['After Effects','Cinema 4D cơ bản','Premiere Pro','Illustrator & Photoshop','Typography in motion','Sound design cơ bản'],
+    [`T3/${y}: 10 animation loop trên social`,`T6/${y}: Explainer video client đầu tiên`,`T9/${y}: Behance/Dribbble feature`,`T12/${y}: Showreel 60s chất lượng`]),
+  rm(y,2,'3D, VFX & Brand Content','2D không còn đủ. 3D motion là tương lai của content marketing và entertainment.',
+    ['Master Cinema 4D hoặc Blender 3D animation','Học compositing với Nuke hoặc Fusion','Làm commercial cho brand thực tế','5 client project với thù lao thực'],
+    ['Cinema 4D / Blender','VFX Compositing','Brand motion guidelines','Color grading (DaVinci)','3D lighting & rendering','Client workflow'],
+    [`T2/${y+1}: 3D product animation showcase`,`T5/${y+1}: Brand commercial published`,`T8/${y+1}: VFX showreel`,`T12/${y+1}: Agency hoặc studio internship`]),
+  rm(y,3,'Creative Direction & Studio','Motion director bán ideas, không chỉ bán kỹ thuật. Đây là năm bạn bán ideas.',
+    ['Creative director role tại agency','Build motion studio mini','Pitch creative deck cho brand lớn','Award nomination hoặc feature trên Motionographer'],
+    ['Creative direction','Team leadership','Business development','Real-time (TouchDesigner/Notch)','AI trong motion design','Interactive installation'],
+    [`T2/${y+2}: Major brand project`,`T5/${y+2}: Studio/agency của riêng mình`,`T8/${y+2}: Award submission`,`T12/${y+2}: Motionographer feature`])
+];}
+
+/* ─── 10. ARCHITECTURE ─── */
+function archMap(y,d){return[
+  rm(y,1,'Drawing, CAD & Design Fundamentals','Kiến trúc sư vĩ đại đều vẽ tốt. Đừng bỏ qua kỹ năng tay — AI không thay thế được con mắt thẩm mỹ đào tạo bài bản.',
+    ['Thành thạo AutoCAD & SketchUp','Vẽ tay phác thảo ý tưởng hàng ngày','Học về lịch sử kiến trúc thế giới','Tham gia design competition sinh viên'],
+    ['AutoCAD 2D','SketchUp / Rhino','Vẽ tay kiến trúc','Lịch sử kiến trúc','Vật liệu xây dựng cơ bản','Photoshop / InDesign'],
+    [`T3/${y}: AutoCAD project portfolio`,`T6/${y}: Mô hình 3D nhà ở đầu tiên`,`T9/${y}: Thi design competition`,`T12/${y}: Portfolio 5 concept design`]),
+  rm(y,2,'BIM, Sustainability & Internship','Revit và BIM là chuẩn công nghiệp hiện đại. Kiến trúc tương lai là xanh — học sustainability từ bây giờ.',
+    ['Master Revit BIM','Học thiết kế bền vững (LEED cơ bản)','Internship tại văn phòng kiến trúc','Tham gia thiết kế dự án thực tế nhỏ'],
+    ['Revit & BIM','LEED / Green Building','Structural fundamentals','3ds Max / V-Ray rendering','Site planning','Building regulations VN'],
+    [`T2/${y+1}: BIM project hoàn chỉnh`,`T5/${y+1}: Internship kiến trúc văn phòng top`,`T8/${y+1}: LEED Green Associate`,`T12/${y+1}: Design dự án nhà ở thực tế`]),
+  rm(y,3,'Parametric Design & Career Launch','Zaha Hadid đã dùng parametric design để thay đổi kiến trúc. Bạn cũng nên học.',
+    ['Học Grasshopper + Rhino parametric','Build portfolio dự án showcase chuyên nghiệp','Thi giải quốc tế (Arch Daily, Dezeen award)','Full-time tại firm kiến trúc hàng đầu'],
+    ['Grasshopper & Parametric','Urban design','Interior architecture','Competition strategy','Portfolio presentation','3D printing models'],
+    [`T2/${y+2}: Parametric design published`,`T5/${y+2}: International competition entry`,`T8/${y+2}: Architect firm full-time`,`T12/${y+2}: Project under construction`])
+];}
+
+/* ─── 11. PHOTOGRAPHER ─── */
+function photoMap(y,d){return[
+  rm(y,1,'Kỹ thuật & Con mắt thẩm mỹ','Camera chỉ là công cụ. Con mắt của bạn mới là vũ khí thực sự.',
+    ['Master manual mode (ISO, aperture, shutter)','Học hậu kỳ Lightroom & Photoshop','Chụp 30 ngày liên tục — challenge bản thân','Xây portfolio Instagram 100 ảnh chất lượng'],
+    ['Kỹ thuật chụp manual','Lightroom editing','Photoshop compositing','Color theory','Composition rules','Lighting cơ bản'],
+    [`T3/${y}: 100 ảnh portfolio Instagram`,`T6/${y}: Lightroom preset pack tự tạo`,`T9/${y}: Triển lãm ảnh mini đầu tiên`,`T12/${y}: Client portrait shoot đầu tiên`]),
+  rm(y,2,'Chuyên ngành & Kinh doanh ảnh','Wedding? Commercial? Fine art? Chọn 1 ngách và đào sâu hơn là biết nhiều thứ nửa vời.',
+    ['Chuyên sâu 1 ngách nhiếp ảnh','Nhận 10 commercial/event shoot có thù lao','Xây website portfolio chuyên nghiệp','Studio nhỏ hoặc home studio setup'],
+    ['Studio lighting','Tethering & Capture One','Phong cách chụp riêng biệt','Client management','Pricing strategy','Social media marketing'],
+    [`T2/${y+1}: 10 paid shoots`,`T5/${y+1}: Editorial feature báo/tạp chí`,`T8/${y+1}: Studio setup hoàn chỉnh`,`T12/${y+1}: Thu nhập từ photography ổn định`]),
+  rm(y,3,'Brand Photography & Creative Business','Photographer thành công không chỉ giỏi kỹ thuật — họ là creative businessperson.',
+    ['Brand photography contract với công ty lớn','Presets / course / workshop có revenue','Collaboration với fashion brand hoặc agency','Feature trên tạp chí lớn (Vogue, Forbes VN...)'],
+    ['Brand photography','Art direction','Video content hybrid','Workshop design','Licensing & copyright','Creative business ops'],
+    [`T2/${y+2}: Major brand contract`,`T5/${y+2}: Course/preset revenue $500+/tháng`,`T8/${y+2}: Magazine feature`,`T12/${y+2}: Photography business sustaining`])
+];}
+
+/* ─── 12. CONTENT CREATOR ─── */
+function contentMap(y,d){return[
+  rm(y,1,'Niche, Story & Consistency','Niche càng hẹp, audience càng trung thành. Consistency quan trọng hơn perfection.',
+    ['Xác định niche rõ ràng và unique angle','Post 90 ngày liên tục không ngắt quãng','Học video editing cơ bản (CapCut/Premiere)','Phân tích 10 creator top trong ngách của bạn'],
+    ['Video editing (CapCut/Premiere)','Scripting & storytelling','Thumbnail design','SEO YouTube/TikTok','Analytics cơ bản','Hook writing'],
+    [`T3/${y}: 1000 followers milestone`,`T6/${y}: Video đầu tiên 10K views`,`T9/${y}: 10K followers`,`T12/${y}: Partnership đầu tiên`]),
+  rm(y,2,'Monetization & Scale','Từ creator thành media business. Đa dạng nguồn revenue là survival strategy.',
+    ['Đạt monetization threshold (YouTube/TikTok)','Brand deal đầu tiên có ý nghĩa','Launch merchandise hoặc digital product','50K followers milestone'],
+    ['Brand partnership negotiation','Digital product creation','Email list building','Community management','Multi-platform strategy','Personal brand development'],
+    [`T2/${y+1}: YouTube monetization`,`T5/${y+1}: 50K followers`,`T8/${y+1}: $1000+/tháng từ content`,`T12/${y+1}: Digital product launched`]),
+  rm(y,3,'Media Brand & Business','Influencer tốt nhất đều xây dựng empire vượt ra khỏi mạng xã hội. Đó mới là sustainable.',
+    ['100K+ followers ít nhất 1 platform','Course, membership hoặc agency','Nói chuyện tại conference hoặc event lớn','Hợp đồng brand deal dài hạn 6 figures'],
+    ['Media business ops','Course & community platform','Podcast/newsletter','Talent management','Creative team building','IP & licensing'],
+    [`T2/${y+2}: 100K followers milestone`,`T5/${y+2}: Course launch $10K+`,`T8/${y+2}: Conference speaker`,`T12/${y+2}: Full creative business`])
+];}
+
+/* ─── 13. MEDICAL DOCTOR ─── */
+function medMap(y,d){return[
+  rm(y,1,'Xây nền tảng khoa học','Kiến thức Sinh-Hóa-Lý vững chắc là điều kiện tiên quyết tuyệt đối. Không có con đường tắt.',
+    ['Đạt học lực Giỏi môn Sinh, Hóa, Lý','Tham quan bệnh viện, nói chuyện với bác sĩ thực tế','Tìm hiểu chuyên ngành mong muốn trong y khoa','Xây dựng thói quen học tập khoa học bền vững'],
+    ['Sinh học nâng cao','Hóa học hữu cơ','Vật lý đại cương','Tiếng Anh y khoa cơ bản','Phương pháp học chủ động'],
+    [`T3/${y}: Giải HSG môn Sinh cấp trường`,`T6/${y}: Lập kế hoạch ôn thi đại học`,`T9/${y}: Tham gia CLB y tế học sinh`,`T12/${y}: Điểm mục tiêu trong đề thử`]),
+  rm(y,2,'Chinh phục Đại học Y','Đây là năm quyết định. Mọi nỗ lực đều hướng về một đích: đậu trường Y mơ ước.',
+    ['Luyện thi chuyên sâu khối B (Toán-Hóa-Sinh)','Đạt mục tiêu 27+ điểm thi đại học','Thi thử đề đại học ít nhất 20 lần','IELTS 6.0+'],
+    ['Luyện đề thi đại học','Kỹ năng làm bài thi','Quản lý stress','Tiếng Anh B2','Tâm lý thi cử'],
+    [`T1/${y+1}: Bắt đầu lịch luyện thi`,`T4/${y+1}: Đăng ký nguyện vọng`,`T6/${y+1}: THPTQG`,`T9/${y+1}: Giấy báo trúng tuyển Y`]),
+  rm(y,3,'Năm nhất Y khoa & Định hướng','Bước vào thế giới y khoa thật sự. Học cách học của bác sĩ, không phải học sinh.',
+    ['Giải phẫu, Sinh lý, Sinh hóa năm 1','Tham gia CLB Y tế sinh viên','Sơ cứu CPR chứng chỉ','Định hướng chuyên khoa'],
+    ['Giải phẫu học','Sinh lý học','Tiếng Anh y khoa nâng cao','Kỹ năng lâm sàng đầu tiên','Nghiên cứu khoa học'],
+    [`T1/${y+2}: Khai giảng trường Y`,`T4/${y+2}: Kỳ thi học kỳ đầu tiên`,`T7/${y+2}: Tình nguyện bệnh viện`,`T12/${y+2}: Năm đầu tiên xuất sắc`])
+];}
+
+/* ─── 14. PHARMACIST ─── */
+function pharmaMap(y,d){return[
+  rm(y,1,'Hóa dược & Nền tảng Y học','Dược sĩ không chỉ bán thuốc — họ là chuyên gia tư vấn dược lý quan trọng nhất.',
+    ['Giỏi Hóa học và Sinh học để thi đại học Dược','Học về cơ chế tác dụng thuốc cơ bản','Thực tập tại nhà thuốc địa phương','Tiếng Anh dược học IELTS 6.0+'],
+    ['Hóa hữu cơ nâng cao','Sinh học phân tử','Tiếng Anh y dược','Dược lý học cơ bản','Nhận diện thuốc','Kỹ năng tư vấn'],
+    [`T3/${y}: Đạt điểm cao môn Hóa`,`T6/${y}: Thực tập nhà thuốc 1 tháng`,`T9/${y}: Hiểu 50 loại thuốc phổ biến`,`T12/${y}: IELTS 6.0+`]),
+  rm(y,2,'Đại học Dược & Thực hành','Dược sĩ học 5 năm không phải tình cờ — kiến thức cực kỳ sâu rộng.',
+    ['Đậu Đại học Dược Hà Nội hoặc TP.HCM','Thực tập tại bệnh viện và nhà máy dược','Học dược lâm sàng chuyên sâu','Tham gia nghiên cứu dược phẩm'],
+    ['Dược lý lâm sàng','Bào chế & Công nghệ dược','Kiểm nghiệm dược phẩm','GMP/GDP quy định','Tiếng Anh chuyên ngành'],
+    [`T6/${y+1}: Nhập học Đại học Dược`,`T9/${y+1}: Thực tập bệnh viện đợt 1`,`T11/${y+1}: Nghiên cứu khoa học đầu tiên`,`T12/${y+1}: GPA 3.2+`]),
+  rm(y,3,'Chuyên sâu & Career Pharmacy','Dược lâm sàng hoặc nghiên cứu phát triển — đây là 2 ngách hấp dẫn nhất tương lai.',
+    ['Chứng chỉ dược lâm sàng hoặc clinical pharmacist','Nghiên cứu hoặc thực tập công ty dược lớn (Vinapharm, Roche…)','IELTS 7.0+ để đi học nước ngoài','Bắt đầu nộp thẳng hoặc học thạc sĩ dược'],
+    ['Clinical pharmacology','Drug interaction','Regulatory affairs','Pharmaceutical R&D','Hospital pharmacy','International pharmacist pathway'],
+    [`T2/${y+2}: Clinical pharmacist cert`,`T5/${y+2}: Công ty dược lớn internship`,`T8/${y+2}: IELTS 7.0`,`T12/${y+2}: Career path rõ ràng`])
+];}
+
+/* ─── 15. DENTIST ─── */
+function dentMap(y,d){return[
+  rm(y,1,'Khoa học nền tảng & Thi đại học RHM','Nha sĩ cần bàn tay khéo léo + trí óc khoa học. Cả hai đều có thể luyện được.',
+    ['Giỏi Sinh-Hóa cho khối B','Luyện kỹ năng tay (vẽ, sculpting, origami)','Thực tập observe tại phòng nha','Tìm hiểu chuyên ngành RHM (Răng-Hàm-Mặt)'],
+    ['Sinh học nâng cao','Hóa học','Kỹ năng tay tinh tế','Tiếng Anh nha khoa cơ bản','Hiểu giải phẫu hàm mặt'],
+    [`T3/${y}: Điểm Sinh, Hóa mục tiêu`,`T6/${y}: Quan sát 5 ca điều trị nha khoa`,`T9/${y}: Luyện kỹ năng tay hàng ngày`,`T12/${y}: Đăng ký nguyện vọng RHM`]),
+  rm(y,2,'Đại học Răng Hàm Mặt','RHM là ngành khó vào và học rất vất vả — nhưng thu nhập trong top ngành y.',
+    ['Trúng tuyển ĐH RHM','Giải phẫu đầu mặt cổ chuyên sâu','Thực hành trên mô hình typodont','Tham gia CLB nha khoa sinh viên'],
+    ['Giải phẫu RHM','Vật liệu nha khoa','Điều trị cơ bản (simulation)','Tiếng Anh nha khoa nâng cao','Nhổ răng, trám răng simulation'],
+    [`T6/${y+1}: Trúng tuyển RHM`,`T9/${y+1}: Thực hành trên typodont`,`T11/${y+1}: CLB nha khoa sinh viên`,`T12/${y+1}: Anatomy exam pass`]),
+  rm(y,3,'Chuyên sâu & Phòng khám tương lai','Nha sĩ trong tương lai sẽ kết hợp công nghệ số (CAD/CAM, implant digital) với kỹ năng lâm sàng.',
+    ['Thực hành lâm sàng dưới giám sát','Học nha khoa số (digital dentistry, CAD/CAM)','Định hướng chuyên khoa (chỉnh nha, implant)','Kế hoạch mở phòng khám hoặc join clinic'],
+    ['Digital dentistry','Implant cơ bản','Orthodontics basics','Cosmetic dentistry','Practice management','Tiếng Anh hội thảo quốc tế'],
+    [`T2/${y+2}: 100 ca lâm sàng có giám sát`,`T5/${y+2}: Chứng chỉ digital dentistry`,`T8/${y+2}: Định hướng chuyên khoa`,`T12/${y+2}: Career plan phòng khám`])
+];}
+
+/* ─── 16. BIOMEDICAL ENGINEER ─── */
+function biomedMap(y,d){return[
+  rm(y,1,'Sinh học + Kỹ thuật = Tương lai y tế','Y sinh học là giao điểm giải quyết những vấn đề y tế mà bác sĩ không thể giải quyết một mình.',
+    ['Nền tảng kỹ thuật điện tử và sinh học vững','Học Python và MATLAB cho biomedical signal processing','Tham gia dự án thực tế (ECG monitor, prosthetics)','Đọc 5 paper y sinh học quốc tế'],
+    ['Python & MATLAB','Signal processing','Electronics (cảm biến sinh học)','Cơ học sinh học','Tiếng Anh kỹ thuật','3D printing cho y tế'],
+    [`T3/${y}: ECG signal processing project`,`T6/${y}: Biomedical paper đọc & tóm tắt`,`T9/${y}: Hackathon y tế`,`T12/${y}: GitHub y sinh học`]),
+  rm(y,2,'Medical Devices & Research','FDA, CE marking, ISO 13485 — những chuẩn mực này nghe có vẻ khô khan nhưng đó là hàng rào bảo vệ bệnh nhân.',
+    ['Học quy định thiết bị y tế (ISO 13485, FDA)','Research project có supervisor giáo sư','Intern tại công ty y tế (Medtronic, Vinmec…)','Học AI trong y tế (medical imaging)'],
+    ['Medical device regulations','Clinical trials cơ bản','Medical imaging (MRI/CT basics)','AI for healthcare','Biomechanics','Wearable tech'],
+    [`T2/${y+1}: Research lab project`,`T5/${y+1}: Medical device company intern`,`T8/${y+1}: Paper submitted hoặc conference`,`T12/${y+1}: AI medical imaging project`]),
+  rm(y,3,'Innovation & Career in MedTech','MedTech là thị trường $500B đang tăng trưởng. Người kết hợp được engineering + medicine = extremely valuable.',
+    ['Thạc sĩ hoặc PhD biomedical engineering','Patent hoặc startup y tế','Offer tại MedTech company hoặc hospital system','Contribute open source medical hardware'],
+    ['PhD research methodology','Medical device startup','Health informatics','Machine learning for diagnostics','Regulatory submission','Grant writing'],
+    [`T2/${y+2}: MS/PhD acceptance`,`T5/${y+2}: Patent hoặc startup idea validated`,`T8/${y+2}: MedTech company offer`,`T12/${y+2}: Research impact trong y tế`])
+];}
+
+/* ─── 17. PSYCHOLOGIST ─── */
+function psychMap(y,d){return[
+  rm(y,1,'Tâm lý học nền tảng & Tự hiểu bản thân','Người nghiên cứu tâm lý mà không hiểu bản thân thường là người kém nhất. Bắt đầu từ trong ra ngoài.',
+    ['Đọc 10 cuốn tâm lý học cổ điển (Freud, Jung, Maslow)','Học kỹ năng lắng nghe chủ động (active listening)','Làm tình nguyện tư vấn tâm lý học sinh','Học thiền và mindfulness thực hành'],
+    ['Tâm lý học đại cương','Lý thuyết phát triển','Active listening','Mindfulness & CBT cơ bản','Thống kê cho nghiên cứu','Tiếng Anh tâm lý'],
+    [`T3/${y}: Đọc 5 sách tâm lý cổ điển`,`T6/${y}: Tình nguyện tư vấn học đường`,`T9/${y}: Mindfulness 30 ngày streak`,`T12/${y}: IELTS 6.5+`]),
+  rm(y,2,'Đại học Tâm lý & Thực hành lâm sàng','Lý thuyết không đủ. Giờ học lâm sàng, số giờ thực hành là bắt buộc để hành nghề.',
+    ['Đậu chuyên ngành Tâm lý học hoặc CTXH','Thực tập tại trung tâm tư vấn tâm lý','Học CBT, DBT và các phương pháp trị liệu','Tham gia supervision với chuyên gia'],
+    ['CBT & DBT','Tâm lý trị liệu cơ bản','Đánh giá tâm lý (psychological assessment)','Trẻ em & thanh thiếu niên','Tiếng Anh lâm sàng','Ethics trong tâm lý'],
+    [`T6/${y+1}: Trúng tuyển Tâm lý học`,`T9/${y+1}: Thực tập trung tâm tư vấn`,`T11/${y+1}: 50 giờ supervised practice`,`T12/${y+1}: CBT certification`]),
+  rm(y,3,'Chuyên sâu & Phòng khám tâm lý','Sức khỏe tâm thần đang là nhu cầu cấp thiết nhất của thế kỷ. Bạn đang ở đúng nơi, đúng thời điểm.',
+    ['Chứng chỉ tâm lý lâm sàng cấp quốc gia','Mở phòng tư vấn hoặc join clinic','Chuyên sâu 1 ngách (trauma, ADHD, couples)','Học online therapy & digital mental health'],
+    ['Clinical psychology licensure','Trauma-informed care','Neuropsychology cơ bản','Online therapy platform','Supervision & consultation','Research & writing'],
+    [`T2/${y+2}: Chứng chỉ hành nghề`,`T5/${y+2}: 100+ client hours`,`T8/${y+2}: Specialty certification`,`T12/${y+2}: Independent practice hoặc clinic`])
+];}
+
+/* ─── 18. NUTRITIONIST ─── */
+function nutriMap(y,d){return[
+  rm(y,1,'Dinh dưỡng học & Khoa học thực phẩm','Food is medicine. Hiểu cơ chế dinh dưỡng ở mức phân tử sẽ khiến mọi khuyến nghị của bạn có căn cứ.',
+    ['Nền tảng sinh hóa và sinh lý học dinh dưỡng','Học phân tích thực phẩm và macronutrients','Tự thực hành meal planning và tracking','Đọc 5 nghiên cứu dinh dưỡng peer-reviewed'],
+    ['Sinh hóa dinh dưỡng','Khoa học thực phẩm','Meal planning','MyFitnessPal & tracking tools','Phân tích nghiên cứu','Tiếng Anh dinh dưỡng'],
+    [`T3/${y}: Meal plan cá nhân 3 tháng`,`T6/${y}: Theo dõi và phân tích kết quả`,`T9/${y}: Blog dinh dưỡng khoa học`,`T12/${y}: IELTS 6.5+`]),
+  rm(y,2,'Đại học Dinh dưỡng & Thực tập lâm sàng','Clinical dietitian là ngành được trả lương cao và được tôn trọng trong hệ thống y tế.',
+    ['Đậu Học viện Y Dược hoặc Dinh dưỡng','Thực tập lâm sàng tại bệnh viện','Học dinh dưỡng chuyên biệt (thể thao, tiểu đường, ung thư)','Build social media về dinh dưỡng khoa học'],
+    ['Clinical nutrition','Medical nutrition therapy','Sports nutrition','Dietetics internship','Food service management','Counseling skills'],
+    [`T6/${y+1}: Nhập học chuyên ngành`,`T9/${y+1}: Hospital dietetics internship`,`T11/${y+1}: 5000 followers social media`,`T12/${y+1}: Research project submitted`]),
+  rm(y,3,'Chuyên gia dinh dưỡng & Thương hiệu','Tương lai dinh dưỡng là personalized nutrition + DNA testing + AI. Early mover sẽ thắng.',
+    ['Chứng chỉ RD hoặc tương đương quốc tế','Mở phòng tư vấn hoặc nutrition coaching online','Book, course hoặc YouTube channel dinh dưỡng','Corporate wellness consulting'],
+    ['RD certification','Nutrigenomics cơ bản','Coaching & behavior change','Content creation','Private practice ops','Corporate wellness'],
+    [`T2/${y+2}: RD certification`,`T5/${y+2}: 50 clients độc lập`,`T8/${y+2}: Course/book launch`,`T12/${y+2}: Nutrition brand sustainable`])
+];}
+
+/* ─── 19. STARTUP FOUNDER ─── */
+function bizMap(y,d){return[
+  rm(y,1,'Tư duy kinh doanh & Side Hustle đầu tiên','Không có startup nào lớn mà không bắt đầu từ bán hàng nhỏ. Học bằng cách làm, thất bại sớm và học nhanh.',
+    ['Đọc 12 cuốn sách kinh doanh / tài chính','Bắt đầu 1 side project kiếm tiền nhỏ','Học Google Ads, Facebook Ads cơ bản','Xây dựng thói quen theo dõi tài chính cá nhân'],
+    ['Business model canvas','Marketing số cơ bản','Sales & Copywriting','Excel / Google Sheets nâng cao','Lean Startup methodology','Customer discovery'],
+    [`T3/${y}: Kiếm đồng đầu tiên từ side project`,`T6/${y}: Hoàn thành khóa marketing digital`,`T9/${y}: Mạng lưới 20 mentor / founder`,`T12/${y}: Tổng kết bài học & kế hoạch scale`]),
+  rm(y,2,'Product-Market Fit & Team','Từ idea thành product thực sự. PMF là thánh chén của startup — đừng scale trước khi có nó.',
+    ['Build MVP và test với 100 người dùng thực','Tìm co-founder phù hợp (nếu cần)','Tham gia accelerator (VIC, Topica, Y Combinator online)','Revenue $1000+/tháng từ product'],
+    ['Product development','PMF research','Pitch deck','Financial modeling','Team building','Startup legal basics'],
+    [`T2/${y+1}: MVP launch`,`T5/${y+1}: 100 paying customers`,`T8/${y+1}: Accelerator accepted`,`T12/${y+1}: $1000 MRR milestone`]),
+  rm(y,3,'Raise & Scale','Investor không đầu tư vào idea — họ đầu tư vào founder và traction. Năm này chứng minh cả hai.',
+    ['Revenue 10x so với năm trước','Raise Seed hoặc Series A','Build team 5-10 người','Mở rộng thị trường ngoài Việt Nam'],
+    ['Fundraising strategy','Investor relations','Scale operations','Hiring & culture','International expansion','Metrics & KPIs'],
+    [`T2/${y+2}: Seed round closed`,`T5/${y+2}: Team 5+ người`,`T8/${y+2}: Regional market entry`,`T12/${y+2}: Series A ready hoặc profitable`])
+];}
+
+/* ─── 20. DIGITAL MARKETING ─── */
+function mktMap(y,d){return[
+  rm(y,1,'Foundations: Data & Creative','Marketing tốt nhất là giao điểm của data và sáng tạo. Học cả hai từ đầu.',
+    ['Google Analytics + Google Ads certification','Meta Ads từ zero đến profitable campaign','Build personal brand trên LinkedIn','Content marketing — viết 50 bài chuẩn SEO'],
+    ['Google Analytics 4','Meta/Google Ads','SEO on-page & off-page','Copywriting','Canva & content creation','Email marketing'],
+    [`T3/${y}: Google Analytics cert`,`T6/${y}: Campaign đầu tiên ROI dương`,`T9/${y}: LinkedIn 1000+ followers`,`T12/${y}: SEO blog 10K traffic/tháng`]),
+  rm(y,2,'Performance Marketing & Strategy','Từ operator trở thành strategist. Data-driven marketing là lợi thế cạnh tranh không thể copy.',
+    ['Master Facebook/TikTok ads ở cấp độ agency','Build marketing funnel hoàn chỉnh cho 1 brand','CRM & Marketing automation (HubSpot/Mailchimp)','Internship tại marketing agency hoặc tech company'],
+    ['Performance marketing','Marketing automation','CRM (HubSpot)','Data analytics','Conversion rate optimization','Influencer marketing'],
+    [`T2/${y+1}: Agency internship`,`T5/${y+1}: $10K ad spend managed`,`T8/${y+1}: Full funnel campaign live`,`T12/${y+1}: Portfolio với case studies có số`]),
+  rm(y,3,'CMO Thinking & Growth Hacking','Marketer tầm cao tư duy như CEO — họ kết nối marketing với business goals.',
+    ['Growth hacker role tại startup hoặc scale-up','Chứng chỉ HubSpot Marketing / Google Professional','Build personal brand được cộng đồng nhận biết','Marketing consulting hoặc agency của riêng mình'],
+    ['Growth hacking','Product marketing','Brand strategy','Marketing ops & tech stack','C-suite communication','Agency management'],
+    [`T2/${y+2}: HubSpot Marketing cert`,`T5/${y+2}: Growth project tăng 30%+`,`T8/${y+2}: CMO-track offer`,`T12/${y+2}: Marketing leadership role`])
+];}
+
+/* ─── 21. FINANCE ANALYST ─── */
+function finMap(y,d){return[
+  rm(y,1,'Kế toán, Excel & CFA Level 1 Path','Finance là ngôn ngữ của business. Người đọc được financial statement như đọc sách mới là người thực sự hiểu công ty.',
+    ['Master Excel financial modeling','Học kế toán tài chính cơ bản','Đọc 5 báo cáo tài chính doanh nghiệp lớn','Bắt đầu con đường CFA Level 1'],
+    ['Financial modeling (Excel)','Accounting fundamentals','DCF Valuation','Financial statement analysis','Bloomberg cơ bản','CFA L1 curriculum'],
+    [`T3/${y}: Excel financial model hoàn chỉnh`,`T6/${y}: Phân tích 3 công ty niêm yết`,`T9/${y}: CFA L1 registration`,`T12/${y}: CFA L1 passed`]),
+  rm(y,2,'Investment Banking & Analysis','IB là trường học tốt nhất cho finance. Đúng — làm việc 100 giờ/tuần, nhưng bạn học được 10 năm trong 2 năm.',
+    ['Internship tại ngân hàng đầu tư hoặc Big 4','Build 3 LBO model và DCF model','Networking với finance professionals','CFA Level 2'],
+    ['LBO Modeling','M&A fundamentals','Python cho finance','Bloomberg Terminal','CFA L2 curriculum','Pitch book creation'],
+    [`T2/${y+1}: IB/Big 4 internship`,`T5/${y+1}: 3 valuation models portfolio`,`T8/${y+1}: CFA L2 registration`,`T12/${y+1}: Full-time offer tài chính`]),
+  rm(y,3,'CFA Charter & Career Specialization','CFA là chuẩn vàng toàn cầu. Kết hợp với network mạnh = career không giới hạn.',
+    ['CFA Level 3 — Charter holder','Chọn chuyên sâu: equity research, PE, quỹ hedge','Build investment thesis được chia sẻ rộng rãi','Role tại fund, bank hoặc corporate finance'],
+    ['CFA L3 & ethics','Portfolio management','Private equity fundamentals','Financial risk management','ESG investing','Alternative investments'],
+    [`T2/${y+2}: CFA L3 submitted`,`T5/${y+2}: CFA Charter holder`,`T8/${y+2}: Investment thesis published`,`T12/${y+2}: Senior finance role`])
+];}
+
+/* ─── 22. PRODUCT MANAGER ─── */
+function pmMap(y,d){return[
+  rm(y,1,'Tech + Business + User: Học tất cả','PM là người duy nhất phải nói chuyện được với cả developer, designer và CEO. Đó là superpower cần luyện.',
+    ['Học code cơ bản (HTML, SQL, APIs)','Master Figma để wireframe ideas','Đọc "Inspired" (Marty Cagan) và 5 PM book','Phân tích product của 10 app mình dùng hàng ngày'],
+    ['Product thinking','SQL & data','Figma wireframing','User research methods','Agile & Scrum','Competitive analysis'],
+    [`T3/${y}: SQL query cho business insight`,`T6/${y}: Wireframe cho app idea`,`T9/${y}: User interview 10 người`,`T12/${y}: PM case study portfolio`]),
+  rm(y,2,'APM & First Real Product Experience','Associate PM là entry point. Công ty nào cũng muốn PM có thể ship — không chỉ có thể nói.',
+    ['APM internship hoặc associate PM role','Ship ít nhất 1 feature từ đầu đến cuối','A/B test và đo impact thực tế','Build product metrics dashboard'],
+    ['PRD writing','Roadmapping','A/B testing','Product analytics (Mixpanel/Amplitude)','Stakeholder management','OKR framework'],
+    [`T2/${y+1}: APM internship`,`T5/${y+1}: Feature shipped to production`,`T8/${y+1}: A/B test với measurable impact`,`T12/${y+1}: Full PM offer`]),
+  rm(y,3,'Senior PM & Product Leadership','Great PM không quản lý features — họ quản lý outcomes. Năm 3 là năm bạn suy nghĩ như thế.',
+    ['Lead product squad độc lập','Product với 1M+ users hoặc significant revenue','PM tại FAANG/top startup','Viết về product được cộng đồng đọc nhiều'],
+    ['Product strategy','Go-to-market','Platform thinking','Pricing strategy','Executive communication','PM mentoring'],
+    [`T2/${y+2}: Product 100K+ users`,`T5/${y+2}: PM leadership role`,`T8/${y+2}: FAANG/top startup PM`,`T12/${y+2}: Director of Product path`])
+];}
+
+/* ─── 23. MANAGEMENT CONSULTANT ─── */
+function consultMap(y,d){return[
+  rm(y,1,'Case Interview & Business Acumen','McKinsey, BCG, Bain — đây là những nơi smart nhất thế giới tụ tập. Để vào được, case interview là cửa ải không thể bỏ qua.',
+    ['Master MECE và pyramid principle','Luyện 100 case interview với partner','Đọc "Case in Point" và "Cracking the Case"','Học Excel modeling cho business cases'],
+    ['Case interview methodology','Business frameworks (Porter, BCG matrix)','Financial modeling','PowerPoint storytelling','MECE thinking','Excel/Google Sheets pro'],
+    [`T3/${y}: 50 case interview luyện xong`,`T6/${y}: Mock interview với consultant thực`,`T9/${y}: Internship business/strategy`,`T12/${y}: Case interview ready`]),
+  rm(y,2,'Internship & First Consulting Experience','Consulting internship là nhà tuyển dụng tốt nhất và khắt khe nhất. Convert internship = full-time offer.',
+    ['Internship tại consulting firm (MBB hoặc Big 4)','Hoàn thành 2 consulting project end-to-end','Xây Excel & PowerPoint skill ở cấp độ professional','Network với senior consultant và partner'],
+    ['Slide deck storytelling','Client management','Workshop facilitation','Data analysis','Industry knowledge','Project management'],
+    [`T2/${y+1}: Consulting internship`,`T5/${y+1}: 2 client deliverables`,`T8/${y+1}: Return offer hoặc full-time`,`T12/${y+1}: First-year analyst onboard`]),
+  rm(y,3,'Engagement Manager & Expertise','Consultant tốt không chỉ solve problems — họ build capability cho client. Đó là giá trị bền vững.',
+    ['Promotion lên senior associate / engagement manager track','Phát triển expertise trong 1 industry','Viết thought leadership được publish','MBA ở trường top (nếu muốn partner track)'],
+    ['Engagement management','Industry expertise','Thought leadership','Business development','MBA preparation','Executive presence'],
+    [`T2/${y+2}: Senior associate promotion`,`T5/${y+2}: Industry expert được nhận biết`,`T8/${y+2}: Thought leadership published`,`T12/${y+2}: MBA hoặc Partner track clear`])
+];}
+
+/* ─── 24. INVESTOR / VC ─── */
+function investMap(y,d){return[
+  rm(y,1,'Finance Foundation & Angel Investing Mindset','Investor giỏi nhất không phải người có nhiều tiền — họ là người đọc được pattern nhanh nhất.',
+    ['Master financial modeling và valuation','Đọc 10 startup case study (success & failure)','Theo dõi TechCrunch, Bloomberg, CB Insights hàng ngày','Tham gia investment club sinh viên'],
+    ['Valuation (DCF, VC method)','Cap table & term sheets','Startup ecosystem','Financial modeling','Market sizing','Due diligence cơ bản'],
+    [`T3/${y}: Phân tích 5 unicorn startup`,`T6/${y}: Investment memo đầu tiên`,`T9/${y}: Investment club leadership`,`T12/${y}: CFA L1 hoặc MBA prep`]),
+  rm(y,2,'VC Internship & Deal Flow','VC internship cực khó nhưng cực valuable. Bạn sẽ gặp 100 startup trong 3 tháng.',
+    ['Internship tại VC hoặc PE firm','Build deal flow pipeline và screen 50 startups','Viết investment memo cho 5 companies','Network với 30 founders và investors'],
+    ['Deal sourcing','Investment thesis writing','Portfolio management','Startup due diligence','Cap table modeling','Fundraising process'],
+    [`T2/${y+1}: VC/PE internship`,`T5/${y+1}: 50 startup screened`,`T8/${y+1}: Investment memo portfolio`,`T12/${y+1}: Full-time analyst offer`]),
+  rm(y,3,'Fund Management & Portfolio','Partner track VC là marathon, không phải sprint. Build reputation từng deal một.',
+    ['Analyst hoặc associate tại VC fund','Đầu tư deal đầu tiên (dù nhỏ) với fund','MBA tại Harvard/Stanford/Wharton (nếu partner track)','Xây reputation trong startup ecosystem'],
+    ['Fund management','Portfolio construction','LP relations','Syndicate deals','Ecosystem building','MBA curriculum'],
+    [`T2/${y+2}: First deal closed`,`T5/${y+2}: Top MBA acceptance`,`T8/${y+2}: Portfolio company success story`,`T12/${y+2}: Partner track clear`])
+];}
+
+/* ─── 25. LAWYER ─── */
+function lawMap(y,d){return[
+  rm(y,1,'Ngôn ngữ & Tư duy pháp lý','Luật sư là người sử dụng ngôn ngữ như vũ khí. Học cách đọc, viết và lập luận pháp lý từ bây giờ.',
+    ['Tham gia CLB tranh biện & debate','Đọc 10 vụ án nổi tiếng trong lịch sử','IELTS 6.5+','Nghiên cứu hệ thống pháp luật Việt Nam'],
+    ['Kỹ năng lập luận & phản biện','Đọc hiểu văn bản pháp lý','Tiếng Anh pháp lý','Nghiên cứu & phân tích án lệ','Kỹ năng viết'],
+    [`T3/${y}: Đội tranh biện trường`,`T6/${y}: IELTS 6.5`,`T9/${y}: 5 án kinh điển phân tích`,`T12/${y}: Cơ cấu pháp luật VN nắm rõ`]),
+  rm(y,2,'Đại học Luật & Thực chiến','Ôn thi và đậu trường Luật top. Sau đó thực tế quan trọng hơn sách giáo khoa.',
+    ['Đậu Đại học Luật HN hoặc TP.HCM','Moot Court (phiên tòa giả định)','Internship văn phòng luật','Định hướng chuyên ngành'],
+    ['Luật dân sự & hình sự','Tư vấn pháp lý','Soạn thảo hợp đồng','IELTS 7.0+','Pháp lý thương mại'],
+    [`T6/${y+1}: Trúng tuyển Đại học Luật`,`T8/${y+1}: Moot Court lần đầu`,`T10/${y+1}: Internship văn phòng luật`,`T12/${y+1}: Hiểu thực tế nghề luật`]),
+  rm(y,3,'Chuyên môn hóa & Tên tuổi nghề luật','Luật là nghề của networking. Tên tuổi và uy tín xây nhiều năm, mất chỉ một lần.',
+    ['Chọn chuyên ngành luật (M&A, IP, labor)','Làm với 2 văn phòng luật khác nhau','Tham gia hiệp hội luật sư trẻ','Bài nghiên cứu pháp lý đăng tải'],
+    ['Luật chuyên ngành sâu','Mediation & Arbitration','Corporate law','IELTS 7.5+','Networking pháp lý'],
+    [`T2/${y+2}: Chuyên ngành luật chính`,`T5/${y+2}: Research được đăng tải`,`T8/${y+2}: 50+ luật sư & chuyên gia trong mạng lưới`,`T12/${y+2}: Chuẩn bị chứng chỉ hành nghề`])
+];}
+
+/* ─── 26. TEACHER / LECTURER ─── */
+function teachMap(y,d){return[
+  rm(y,1,'Nền tảng kiến thức & Kỹ năng giảng dạy','Giáo viên giỏi là người học suốt đời. Hiểu thật sâu môn mình sẽ dạy.',
+    ['Giỏi môn chuyên từ nền tảng','Dạy kèm bạn bè — trải nghiệm đứng lớp sớm','Phương pháp giảng dạy hiện đại','Đọc 8 cuốn sách giáo dục & tâm lý học'],
+    ['Kiến thức chuyên môn sâu','Thuyết trình & public speaking','Tâm lý học trẻ em','EdTech & công nghệ giáo dục','Thiết kế bài giảng'],
+    [`T3/${y}: Dạy kèm 3+ học sinh`,`T6/${y}: 3 sách giáo dục đọc xong`,`T9/${y}: Slide bài giảng chuyên nghiệp`,`T12/${y}: Phản hồi tích cực từ học sinh`]),
+  rm(y,2,'Sư phạm & Thực tập giảng dạy','Trường Sư phạm cho lý thuyết. Thực tế cho trí tuệ. Ưu tiên thực hành.',
+    ['Đậu trường Sư phạm phù hợp','Thực tập trường phổ thông','Bộ giáo án số hóa','Tích hợp công nghệ vào giảng dạy'],
+    ['Nghiệp vụ sư phạm','Quản lý lớp học','Đánh giá & kiểm tra','STEM tích hợp','IELTS 6.5+'],
+    [`T6/${y+1}: Nhập học Sư phạm`,`T9/${y+1}: Thực tập đợt 1`,`T11/${y+1}: 20+ bài giáo án số`,`T12/${y+1}: Phản hồi giáo viên hướng dẫn`]),
+  rm(y,3,'Định vị thương hiệu giáo viên','Giáo viên tốt nhất không chỉ dạy kiến thức — họ thay đổi cuộc đời học sinh.',
+    ['Chứng chỉ nghiệp vụ sư phạm','Lớp dạy kèm uy tín hoặc dạy online','Tài liệu học tập được nhiều người dùng','Học sinh đạt giải cấp tỉnh/quốc gia'],
+    ['Giảng dạy online','Content giáo dục','Mentor & Coaching','Research giáo dục','Leadership giáo dục'],
+    [`T2/${y+2}: Chứng chỉ sư phạm`,`T5/${y+2}: Kênh dạy học online 500+ followers`,`T8/${y+2}: Học sinh đoạt giải`,`T12/${y+2}: Giáo viên có ảnh hưởng`])
+];}
+
+/* ─── 27. RESEARCHER / PHD ─── */
+function researchMap(y,d){return[
+  rm(y,1,'Phương pháp nghiên cứu & Publication đầu tiên','Researcher tốt đặt câu hỏi tốt hơn là có câu trả lời. Bắt đầu từ tư duy nghi vấn.',
+    ['Học phương pháp nghiên cứu khoa học','Đọc và tóm tắt 20 paper trong lĩnh vực','Viết review paper đầu tiên','Tham gia research group hoặc lab'],
+    ['Scientific writing','Literature review','Statistical analysis (R/Python)','Research methodology','Citation managers (Zotero)','LaTeX'],
+    [`T3/${y}: Literature review submitted`,`T6/${y}: Tham gia research lab`,`T9/${y}: Conference poster presentation`,`T12/${y}: Co-author trên 1 paper`]),
+  rm(y,2,'Master / PhD Application & Research Focus','PhD là cuộc marathon 4-6 năm. Chọn advisor đúng quan trọng hơn chọn trường.',
+    ['Tốt nghiệp đại học GPA 3.5+','Apply MS hoặc PhD program quốc tế','GRE/GMAT + IELTS 7.0+','Research proposal chất lượng cao'],
+    ['Research proposal writing','PhD program research','Grant writing cơ bản','Academic networking','Peer review process','Presentation skills'],
+    [`T2/${y+1}: GRE + IELTS scores`,`T5/${y+1}: Research proposal finalized`,`T8/${y+1}: PhD applications submitted`,`T12/${y+1}: Acceptance letter`]),
+  rm(y,3,'PhD Research & Academic Career','Publish or perish không phải cliché — đó là luật tự nhiên của academia.',
+    ['Năm đầu PhD: coursework + research direction','Publish 1 paper tại Q1 journal','Conference talk tại hội nghị quốc tế','Build academic network toàn cầu'],
+    ['Independent research','Experimental design','Advanced statistics','Grant writing','Academic writing','Teaching assistant'],
+    [`T2/${y+2}: First year PhD complete`,`T5/${y+2}: Q1 paper submitted`,`T8/${y+2}: International conference talk`,`T12/${y+2}: Research identity clear`])
+];}
+
+/* ─── 28. GREEN ENERGY ─── */
+function greenMap(y,d){return[
+  rm(y,1,'Năng lượng tái tạo & Kỹ thuật môi trường','Climate change là cơ hội lớn nhất của thế kỷ cho engineers. Bạn đang ở đúng chỗ.',
+    ['Nền tảng kỹ thuật điện hoặc môi trường','Học về solar, wind, hydropower systems','Project nhỏ với tấm solar panel','IELTS 6.5+ và Python cho energy modeling'],
+    ['Renewable energy fundamentals','Electrical engineering cơ bản','Python energy modeling','AutoCAD','Environmental science','Tiếng Anh kỹ thuật'],
+    [`T3/${y}: Solar panel mini project`,`T6/${y}: Energy audit cho tòa nhà nhỏ`,`T9/${y}: Hackathon climate tech`,`T12/${y}: IELTS 6.5+ và Python cert`]),
+  rm(y,2,'Engineering Design & Green Projects','Dự án năng lượng sạch lớn nhất thế giới đang được build ngay lúc này. Tham gia vào ngay.',
+    ['Internship công ty năng lượng mặt trời hoặc điện gió','Chứng chỉ LEED Green Associate hoặc PV Installation','Thiết kế solar system cho công trình thực','Học Carbon accounting và ESG reporting'],
+    ['Solar system design','Wind energy engineering','LEED certification','Carbon accounting','GIS mapping','Project management'],
+    [`T2/${y+1}: Internship năng lượng xanh`,`T5/${y+1}: LEED Green Associate`,`T8/${y+1}: Solar project thực tế`,`T12/${y+1}: ESG report cho công ty`]),
+  rm(y,3,'Policy, Finance & Green Leadership','Net Zero 2050 cần hàng triệu kỹ sư và leader. Be one of them.',
+    ['Master hoặc chuyên sâu climate engineering','Carbon market & green finance','Lead dự án năng lượng xanh quy mô lớn','Tham gia COP hoặc IRENA conference'],
+    ['Climate finance','Carbon market (REDD+, ETS)','Policy advocacy','Hydrogen & battery storage','International development','Green tech startup'],
+    [`T2/${y+2}: MS/MEng climate engineering`,`T5/${y+2}: Carbon project managed`,`T8/${y+2}: COP/IRENA networking`,`T12/${y+2}: Green project $1M+ scale`])
+];}
+
+/* ─── 29. DIPLOMAT ─── */
+function dipMap(y,d){return[
+  rm(y,1,'Ngoại ngữ, Lịch sử & Quan hệ quốc tế','Nhà ngoại giao là người hiểu văn hóa người khác sâu hơn cả người bản địa. Bắt đầu từ ngôn ngữ.',
+    ['IELTS 7.5+ và học thêm ngôn ngữ thứ 2 (Pháp, Trung, Tây Ban Nha)','Đọc sử thế giới và địa chính trị','Tham gia mô phỏng Liên Hợp Quốc (HMUN, VYMUN)','Học về kinh tế chính trị quốc tế'],
+    ['Tiếng Anh nâng cao (C1)','Tiếng Pháp/Trung/Tây Ban Nha cơ bản','International relations theory','Diplomatic history','Public speaking','Writing skills'],
+    [`T3/${y}: IELTS 7.5+`,`T6/${y}: VYMUN delegate`,`T9/${y}: Ngôn ngữ thứ 2 B1`,`T12/${y}: Đọc 5 cuốn quan hệ quốc tế`]),
+  rm(y,2,'Đại học Quan hệ quốc tế & Internship','Học diplomacy mà không ra ngoài nhìn thế giới thực sẽ mãi là lý thuyết.',
+    ['Đậu ĐH Ngoại giao hoặc Ngoại thương','Thực tập tại đại sứ quán hoặc tổ chức quốc tế','Model UN ở cấp quốc tế','Học trao đổi tại nước ngoài (exchange)'],
+    ['International law','Diplomacy & protocol','Negotiation skills','Foreign policy analysis','ASEAN/UN structures','Ngôn ngữ thứ 2 nâng cao'],
+    [`T6/${y+1}: Nhập học Ngoại giao`,`T9/${y+1}: Đại sứ quán internship`,`T11/${y+1}: International MUN`,`T12/${y+1}: Exchange program accepted`]),
+  rm(y,3,'Career ngoại giao & Tổ chức quốc tế','Bộ Ngoại giao, UN, World Bank, ASEAN — đây là những con đường danh giá nhất trong diplomacy.',
+    ['Thi tuyển công chức Bộ Ngoại giao hoặc apply UN Young Professional','Master international relations từ trường top (Sciences Po, LSE, Fletcher)','Internship tại tổ chức quốc tế lớn (UNDP, WB)','Xây chuyên môn trong policy area cụ thể'],
+    ['Policy analysis','Multilateral diplomacy','International law nâng cao','Regional expertise','Grant writing','Crisis communication'],
+    [`T2/${y+2}: UN/IFI internship`,`T5/${y+2}: Master top school accepted`,`T8/${y+2}: Policy paper published`,`T12/${y+2}: Diplomatic career launched`])
+];}
+
+/* ─── 30. PILOT ─── */
+function pilotMap(y,d){return[
+  rm(y,1,'Toán, Lý & Sức khỏe cho Phi công','Phi công cần trí tuệ sắc bén, thể chất hoàn hảo và tiếng Anh xuất sắc. Ba điều kiện không thể thỏa hiệp.',
+    ['Duy trì sức khỏe loại 1 (vision, cardiovascular)','IELTS 7.0+ hoặc ICAO English Level 4','Toán Lý vững để vượt test tuyển sinh','Thi tuyển trường hàng không: VATC hoặc phi công nước ngoài'],
+    ['Toán nâng cao (trig, calculus)','Vật lý (aerodynamics cơ bản)','Tiếng Anh hàng không (ICAO)','Sức khỏe & thể lực','Navigation cơ bản','Meteorology cơ bản'],
+    [`T3/${y}: Khám sức khỏe Class 1 Medical`,`T6/${y}: IELTS 7.0 hoặc tương đương`,`T9/${y}: Toán Lý ôn xong`,`T12/${y}: Nộp đơn trường phi công`]),
+  rm(y,2,'Phi công Private & Commercial Training','PPL → CPL là con đường chuẩn. Mỗi giờ bay là đầu tư vào tương lai không thể thiếu.',
+    ['PPL (Private Pilot License) — 50 giờ bay','CPL theory: aerodynamics, met, navigation, comms','Instrument Rating (IR)','Multi-Engine Rating'],
+    ['PPL & CPL ground school','Instrument flying','Multi-engine operations','CRM (Crew Resource Management)','Aviation English advanced','Aircraft systems'],
+    [`T2/${y+1}: PPL earned`,`T5/${y+1}: 100+ flying hours`,`T8/${y+1}: Instrument Rating`,`T12/${y+1}: CPL theory passed`]),
+  rm(y,3,'ATPL & Airline Career','ATPL là bằng lái máy bay cao nhất. Sau đó là cadet program hoặc type rating để bay thương mại.',
+    ['CPL + ATPL frozen completed','Type rating Boeing 737 hoặc Airbus A320','Cadet program Vietnam Airlines / Vietjet / Bamboo','First Officer tại hãng hàng không'],
+    ['ATPL studies','Type rating (B737/A320)','Line training','CRM advanced','Aviation safety','Pilot career management'],
+    [`T2/${y+2}: ATPL frozen completed`,`T5/${y+2}: Type rating acquired`,`T8/${y+2}: Cadet program accepted`,`T12/${y+2}: First Officer wings earned`])
+];}
+
+/* ─── EXISTING FUNCTIONS (kept for compatibility) ─── */
+function engMap(y,d){return[
+  rm(y,1,'Nền tảng kỹ thuật & Tư duy','Code đầu tiên, project đầu tiên, commit đầu tiên. Năm này xây thói quen của một developer thực thụ.',
+    ['Hoàn thành HTML/CSS + JavaScript cơ bản','Push 50+ commits lên GitHub','Xây 2 project web và deploy online','Python cơ bản + 30 bài LeetCode'],
+    ['HTML / CSS','JavaScript ES6+','Git & GitHub','Python cơ bản','Tư duy thuật toán','Terminal & CLI'],
+    [`T3/${y}: Website cá nhân live`,`T6/${y}: JS có chứng chỉ`,`T9/${y}: Hackathon đầu tiên`,`T12/${y}: Portfolio 3 project thực tế`]),
+  rm(y,2,'Chuyên sâu & Thực chiến','Từ "học code" chuyển sang "làm developer". Internship, freelance, open source — code phải chạy trong thực tế.',
+    ['Master React hoặc framework chính','Internship hoặc freelance project đầu tiên','Open source contribution','Dự án có 100+ người dùng thực'],
+    ['React / Next.js','Node.js / Backend cơ bản','SQL + NoSQL','IELTS 7.0+','System design cơ bản'],
+    [`T2/${y+1}: Internship offer`,`T6/${y+1}: IELTS 7.0`,`T8/${y+1}: Project cá nhân có user`,`T12/${y+1}: 500+ GitHub contributions`]),
+  rm(y,3,'Thương hiệu cá nhân & Dream offer','Năm của sự công nhận. CV chuyên nghiệp, LinkedIn mạnh, phỏng vấn tự tin.',
+    ['Chứng chỉ AWS Cloud','LinkedIn 500+ connections ngành','5 mock technical interview','Offer từ công ty dream list'],
+    ['Cloud (AWS/GCP)','System Design nâng cao','Behavioral interview','Technical blog','Team leadership'],
+    [`T2/${y+2}: Cloud cert`,`T5/${y+2}: Phỏng vấn thực tế`,`T8/${y+2}: Offer công ty top`,`T12/${y+2}: Career chuyên nghiệp`])
+];}
+
+function artMap(y,d){return[
+  rm(y,1,'Nền tảng kỹ thuật & Phong cách','Học kỹ thuật như một nghệ nhân. Tìm tiếng nói riêng trong thế giới sáng tạo.',
+    ['Thành thạo công cụ chính (Figma/Illustrator/Procreate)','30 tác phẩm trong 30 ngày','Portfolio online','Lý thuyết màu sắc, typography, composition'],
+    ['Công cụ thiết kế','Lý thuyết thiết kế','Nhiếp ảnh cơ bản','Color theory','Storytelling qua hình ảnh'],
+    [`T3/${y}: Portfolio 10 tác phẩm`,`T6/${y}: Behance / Instagram chuyên nghiệp`,`T9/${y}: Bán hoặc trưng bày lần đầu`,`T12/${y}: 20 tác phẩm showcase`]),
+  rm(y,2,'Freelance & Xây tên tuổi','Biến đam mê thành nghề. Client đầu tiên, danh tiếng đầu tiên.',
+    ['5 dự án freelance thực tế','Design competition / triển lãm','1000+ followers chân thực','Process làm việc chuyên nghiệp'],
+    ['Client management','Freelance pricing','Brand identity','Motion design cơ bản','Business development'],
+    [`T2/${y+1}: Freelance có thù lao`,`T5/${y+1}: Competition / triển lãm`,`T8/${y+1}: 500+ followers`,`T12/${y+1}: 10 client projects`]),
+  rm(y,3,'Thương hiệu & Studio','Từ freelancer thành creative professional được nhớ đến.',
+    ['Agency hoặc studio mini','5000+ followers','Collaboration thương hiệu lớn','Mentoring designer trẻ'],
+    ['Art direction','Team leadership','Brand strategy','Content marketing','Business development'],
+    [`T2/${y+2}: Studio / agency nhỏ`,`T5/${y+2}: Hợp đồng thương hiệu`,`T8/${y+2}: 5000+ followers`,`T12/${y+2}: Portfolio vào top agency`])
+];}
+
+function defaultMap(y, dream){return[
+  rm(y,1,'Xây nền tảng vững chắc',`Năm đầu trên hành trình trở thành "${dream}" — xây thói quen, kiến thức, tư duy.`,
+    ['Xác định rõ con đường để đạt ước mơ','Học 3 kỹ năng cốt lõi nhất','Kết nối 10 người trong lĩnh vực','1 dự án / sản phẩm đầu tiên'],
+    ['Kỹ năng cốt lõi ngành mơ ước','Tiếng Anh (IELTS 6.0+)','Tư duy phân tích','Quản lý thời gian & Deep Work','Đọc sách chuyên ngành'],
+    [`T3/${y}: Kế hoạch học tập 3 năm`,`T6/${y}: Khóa chuyên ngành đầu tiên`,`T9/${y}: Kết nối mentor trong lĩnh vực`,`T12/${y}: Tổng kết & điều chỉnh lộ trình`]),
+  rm(y,2,'Tăng tốc & Thực chiến','Từ học sang làm. Kiến thức không có giá trị nếu không được áp dụng.',
+    ['Kinh nghiệm thực tế trong lĩnh vực','Mạng lưới chuyên nghiệp mạnh','Chứng chỉ / bằng cấp quan trọng','Sản phẩm / kết quả cụ thể'],
+    ['Chuyên môn sâu','Làm việc nhóm','Giao tiếp & Thuyết trình','Personal branding','IELTS 7.0+'],
+    [`T2/${y+1}: Kinh nghiệm thực tế đầu tiên`,`T5/${y+1}: Chứng chỉ chuyên ngành`,`T8/${y+1}: Showcase project`,`T12/${y+1}: 50+ network trong ngành`]),
+  rm(y,3,'Bứt phá & Định vị','Năm của sự công nhận. Mọi nỗ lực tạo đòn bẩy để bứt phá thực sự.',
+    ['Offer / cơ hội từ tổ chức mơ ước','Thương hiệu cá nhân được công nhận','Thu nhập / cơ hội ổn định','Mentoring & đóng góp cộng đồng'],
+    ['Leadership & Influence','Strategic thinking','Public speaking','Tài chính cá nhân & Đầu tư','Xây dựng di sản'],
+    [`T2/${y+2}: Thương hiệu cá nhân rõ ràng`,`T5/${y+2}: Cơ hội tổ chức mơ ước`,`T8/${y+2}: Dự án impact thực sự`,`T12/${y+2}: Sẵn sàng cho chương tiếp theo`])
+];}
+
+
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let state = {
+  profile: { name:'', role:'', dream:'' },
+  startYear: new Date().getFullYear(),
+  roadmap: [],
+  goals: [],
+  initialized: false
+};
+
+/* ══════════════════════════════════════════════════
+   WIZARD
+══════════════════════════════════════════════════ */
+function wizNext(step) {
+  document.querySelectorAll('.wiz-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('ws'+step).classList.add('active');
+}
+
+function setDream(txt) {
+  document.getElementById('wizDream').value = txt;
+}
+
+function finishWizard() {
+  const name  = document.getElementById('wizName').value.trim() || 'Bạn';
+  const role  = document.getElementById('wizRole').value.trim() || 'Học sinh';
+  const dream = document.getElementById('wizDream').value.trim();
+  const year  = parseInt(document.getElementById('wizYear').value) || new Date().getFullYear();
+
+  if (!dream) { alert('Hãy nhập ước mơ của bạn!'); wizNext(2); return; }
+
+  state.profile = { name, role, dream };
+  state.startYear = year;
+  state.roadmap = generateRoadmap(dream, year);
+  state.goals = generateDefaultGoals(dream);
+  state.initialized = true;
+  saveState();
+  launchApp();
+}
+
+function generateDefaultGoals(dream) {
+  const d = dream.toLowerCase();
+  const base = [
+    { id:1, text:`Đọc 1 cuốn sách liên quan đến "${dream}"`, done:false, tag:'📚' },
+    { id:2, text:'Luyện tiếng Anh 30 phút mỗi ngày trong tháng này', done:false, tag:'🌏' },
+    { id:3, text:'Kết nối với ít nhất 2 người trong lĩnh vực mơ ước', done:false, tag:'🤝' },
+    { id:4, text:'Hoàn thành 1 kỹ năng cốt lõi từ lộ trình năm 1', done:false, tag:'⚡' },
+    { id:5, text:'Viết nhật ký chiến lược — ghi lại bài học tuần này', done:false, tag:'📝' },
+  ];
+  return base;
+}
+
+/* ══════════════════════════════════════════════════
+   APP LAUNCH
+══════════════════════════════════════════════════ */
+function launchApp() {
+  document.getElementById('wizard').style.opacity = '0';
+  document.getElementById('wizard').style.transform = 'scale(.96)';
+  document.getElementById('wizard').style.transition = 'all .35s ease';
+  setTimeout(() => {
+    document.getElementById('wizard').style.display = 'none';
+    document.getElementById('mainNav').style.display = 'flex';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('app').style.animation = 'fadeIn .5s ease both';
+    renderApp();
+    setupReveal();
+    initAI();
+  }, 350);
+}
+
+function renderApp() {
+  const { profile, roadmap, startYear } = state;
+
+  // Hero
+  document.getElementById('heroTitle').innerHTML =
+    `${profile.name},<br>hành trình trở thành <em>${profile.dream}</em><br>bắt đầu từ hôm nay.`;
+  document.getElementById('heroSub').textContent =
+    `Lộ trình 3 năm cá nhân hoá từ ${startYear} — được thiết kế riêng cho ước mơ của bạn.`;
+
+  // Dashboard
+  renderDash();
+  // Timeline
+  renderTimeline();
+  // Goals
+  renderGoals();
+}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════════ */
+function renderDash() {
+  const done = state.goals.filter(g=>g.done).length;
+  const total = state.goals.length;
+  const avgProg = state.roadmap.length
+    ? Math.round(state.roadmap.reduce((s,r)=>s+r.progress,0)/state.roadmap.length)
+    : 0;
+  const end = new Date(state.startYear+3, 0, 1);
+  const days = Math.max(0, Math.ceil((end-new Date())/86400000));
+  const skills = state.roadmap.reduce((s,r)=>s+r.skills.length,0);
+
+  document.getElementById('dashGrid').innerHTML = `
+    <div class="dcard dcard-c1" style="transition-delay:.04s">
+      <span class="dcard-icon">📊</span>
+      <div class="dcard-lbl">Tiến độ tổng thể</div>
+      <div class="dcard-val" style="color:var(--blue)">${avgProg}%</div>
+      <div class="dcard-sub">Trên toàn bộ lộ trình</div>
+      <div class="dcard-ring">
+        <svg class="ring-svg" width="52" height="52" viewBox="0 0 52 52">
+          <circle class="ring-bg" cx="26" cy="26" r="22"/>
+          <circle class="ring-fill" id="ringFill" cx="26" cy="26" r="22"/>
+        </svg>
+      </div>
+    </div>
+    <div class="dcard dcard-c2" style="transition-delay:.08s">
+      <span class="dcard-icon">✅</span>
+      <div class="dcard-lbl">Mục tiêu hoàn thành</div>
+      <div class="dcard-val" style="color:var(--teal)">${done}</div>
+      <div class="dcard-sub">Trên ${total} mục tiêu tháng</div>
+    </div>
+    <div class="dcard dcard-c3" style="transition-delay:.12s">
+      <span class="dcard-icon">⚡</span>
+      <div class="dcard-lbl">Kỹ năng trong lộ trình</div>
+      <div class="dcard-val" style="color:var(--purple)">${skills}</div>
+      <div class="dcard-sub">Trải đều 3 năm</div>
+    </div>
+    <div class="dcard dcard-c4" style="transition-delay:.16s">
+      <span class="dcard-icon">⏱</span>
+      <div class="dcard-lbl">Ngày còn lại</div>
+      <div class="dcard-val" style="color:var(--orange)">${days.toLocaleString('vi')}</div>
+      <div class="dcard-sub">Đến cuối lộ trình ${state.startYear+3}</div>
+    </div>
+  `;
+
+  // Animate ring
+  setTimeout(() => {
+    const rf = document.getElementById('ringFill');
+    if (rf) {
+      const circ = 2*Math.PI*22;
+      rf.style.strokeDashoffset = circ*(1 - avgProg/100);
+    }
+  }, 600);
+
+  // Reveal animation
+  setTimeout(() => {
+    document.querySelectorAll('.dcard').forEach((c,i) => {
+      setTimeout(() => c.classList.add('visible'), i*70);
+    });
+  }, 100);
+}
+
+/* ══════════════════════════════════════════════════
+   TIMELINE
+══════════════════════════════════════════════════ */
+const YR_COLORS = ['blue','purple','teal'];
+const YR_CLASSES = ['tl-y1','tl-y2','tl-y3'];
+
+function renderTimeline() {
+  const cont = document.getElementById('tlContainer');
+  cont.innerHTML = state.roadmap.map((r, i) => {
+    const col = `var(--${YR_COLORS[i]})`;
+    return `
+    <div class="tl-card ${YR_CLASSES[i]}" id="tlCard${i}">
+      <div class="tl-card-head">
+        <div class="tl-card-meta">
+          <div class="tl-yr-tag">${r.label}</div>
+          <h3>${r.title}</h3>
+          <p class="tl-card-sub">${r.sub}</p>
+        </div>
+        <button class="tl-edit-btn" onclick="openTlEdit(${i})">✏️ Chỉnh sửa</button>
+      </div>
+      <div class="tl-card-body">
+        <div>
+          <div class="tl-col-lbl">Mục tiêu chính</div>
+          <ul class="tl-col-list">${r.goals.map(g=>`<li>${g}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <div class="tl-col-lbl">Kỹ năng cần học</div>
+          <ul class="tl-col-list">${r.skills.map(s=>`<li>${s}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <div class="tl-col-lbl">Cột mốc quan trọng</div>
+          <ul class="tl-col-list">${r.milestones.map(m=>`<li>${m}</li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="tl-card-foot">
+        <div class="tl-prog-row">
+          <span>Tiến độ năm ${i+1}</span>
+          <span class="tl-prog-pct">${r.progress}%</span>
+        </div>
+        <div class="tl-prog-track">
+          <div class="tl-prog-fill" data-w="${r.progress}"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   GOALS
+══════════════════════════════════════════════════ */
+function renderGoals() {
+  const list = document.getElementById('goalsList');
+  list.innerHTML = state.goals.map((g,i) => `
+    <div class="g-item ${g.done?'done':''}" onclick="toggleGoal(${i})">
+      <div class="g-cb ${g.done?'on':''}"></div>
+      <span class="g-text">${esc(g.text)}</span>
+      <span style="font-size:16px;opacity:.5;margin-right:2px">${g.tag||''}</span>
+      <button class="g-del" onclick="delGoal(event,${i})">×</button>
+    </div>
+  `).join('');
+  updateGoalStats();
+}
+
+function toggleGoal(i) {
+  state.goals[i].done = !state.goals[i].done;
+  saveState(); renderGoals(); renderDash();
+}
+
+function delGoal(e, i) {
+  e.stopPropagation();
+  state.goals.splice(i,1);
+  saveState(); renderGoals(); renderDash();
+}
+
+function addGoal() {
+  const inp = document.getElementById('newGoalTxt');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  state.goals.push({ id:Date.now(), text:txt, done:false, tag:'✦' });
+  saveState(); renderGoals(); renderDash();
+  inp.value = '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('newGoalTxt').addEventListener('keydown', e => {
+    if (e.key==='Enter') addGoal();
+  });
+  document.getElementById('aiIn').addEventListener('keydown', e => {
+    if (e.key==='Enter'&&!e.shiftKey) { e.preventDefault(); sendAI(); }
+  });
+  document.getElementById('teProgress').addEventListener('input', function() {
+    document.getElementById('teProgressVal').value = this.value;
+  });
+  document.getElementById('teProgressVal').addEventListener('input', function() {
+    document.getElementById('teProgress').value = this.value;
+  });
+});
+
+function updateGoalStats() {
+  const done = state.goals.filter(g=>g.done).length;
+  const total = state.goals.length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('goalsBadge').textContent = `${done} / ${total}`;
+  document.getElementById('gsPct').innerHTML = `${pct}<span>%</span>`;
+  document.getElementById('gsFrac').textContent = `${done}/${total}`;
+  document.getElementById('gsFill').style.width = pct+'%';
+  document.getElementById('gsStats').innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--t3)">Hoàn thành</span><span style="color:var(--teal);font-weight:700">${done} mục tiêu</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--t3)">Còn lại</span><span style="color:var(--t2);font-weight:700">${total-done} mục tiêu</span></div>
+  `;
+}
+
+/* ══════════════════════════════════════════════════
+   TIMELINE EDIT
+══════════════════════════════════════════════════ */
+function openTlEdit(i) {
+  const r = state.roadmap[i];
+  document.getElementById('tlModalTitle').textContent = `Chỉnh sửa · ${r.label}`;
+  document.getElementById('teTitle').value = r.title;
+  document.getElementById('teSub').value = r.sub;
+  document.getElementById('teGoals').value = r.goals.join('\n');
+  document.getElementById('teSkills').value = r.skills.join('\n');
+  document.getElementById('teMilestones').value = r.milestones.join('\n');
+  document.getElementById('teProgress').value = r.progress;
+  document.getElementById('teProgressVal').value = r.progress;
+  document.getElementById('teYearIdx').value = i;
+  openModal('tlModal');
+}
+
+function saveTlEdit() {
+  const i = parseInt(document.getElementById('teYearIdx').value);
+  const r = state.roadmap[i];
+  r.title = document.getElementById('teTitle').value.trim() || r.title;
+  r.sub   = document.getElementById('teSub').value.trim() || r.sub;
+  r.goals = document.getElementById('teGoals').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  r.skills = document.getElementById('teSkills').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  r.milestones = document.getElementById('teMilestones').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  r.progress = Math.min(100,Math.max(0,parseInt(document.getElementById('teProgress').value)||0));
+  saveState(); closeModal('tlModal'); renderTimeline(); renderDash();
+  setupReveal();
+  toast('✅ Đã cập nhật lộ trình!');
+}
+
+/* ══════════════════════════════════════════════════
+   RESET
+══════════════════════════════════════════════════ */
+function confirmReset() {
+  const modal = document.getElementById('resetModal');
+  modal.classList.add('open');
+}
+function doReset() {
+  localStorage.removeItem(STORE);
+  state = { profile:{name:'',role:'',dream:''}, startYear:new Date().getFullYear(), roadmap:[], goals:[], initialized:false };
+  chatHistory = [];
+  document.getElementById('resetModal').classList.remove('open');
+  // Reset wizard fields
+  document.getElementById('wizName').value='';
+  document.getElementById('wizRole').value='';
+  document.getElementById('wizDream').value='';
+  document.getElementById('wizYear').value='';
+  // Reset AI chat
+  const box = document.getElementById('aiMsgs');
+  if(box) box.innerHTML='';
+  document.getElementById('aiSuggs').style.display='flex';
+  // Show wizard
+  document.getElementById('app').style.display='none';
+  document.getElementById('mainNav').style.display='none';
+  document.getElementById('wizard').style.display='flex';
+  document.getElementById('wizard').style.opacity='1';
+  document.getElementById('wizard').style.transform='none';
+  // Go to step 1
+  wizNext(1);
+}
+
+/* ══════════════════════════════════════════════════
+   DREAM CHANGE
+══════════════════════════════════════════════════ */
+function openDreamModal() {
+  document.getElementById('editDream').value = state.profile.dream;
+  document.getElementById('editName').value  = state.profile.name;
+  document.getElementById('editRole').value  = state.profile.role;
+  openModal('dreamModal');
+}
+
+function saveDreamChange() {
+  const dream = document.getElementById('editDream').value.trim();
+  if (!dream) { toast('⚠️ Nhập ước mơ của bạn!'); return; }
+  state.profile.dream = dream;
+  state.profile.name  = document.getElementById('editName').value.trim() || state.profile.name;
+  state.profile.role  = document.getElementById('editRole').value.trim() || state.profile.role;
+  state.roadmap = generateRoadmap(dream, state.startYear);
+  state.goals = generateDefaultGoals(dream);
+  saveState();
+  closeModal('dreamModal');
+  renderApp();
+  setupReveal();
+  // Reinit AI chat with new context
+  chatHistory = [];
+  const box = document.getElementById('aiMsgs');
+  if(box) box.innerHTML='';
+  document.getElementById('aiSuggs').style.display='flex';
+  initAI();
+  toast('✦ Lộ trình mới đã được tạo!');
+}
+
+/* ══════════════════════════════════════════════════
+   OPENAI GPT-4o mini — Expert Coach
+══════════════════════════════════════════════════ */
+
+let aiTyping = false;
+let chatHistory = [];
+
+function saveApiKey(val) {
+  localStorage.setItem('blueprint_oai_key', val.trim());
+}
+function loadApiKey() {
+  return localStorage.getItem('blueprint_oai_key') || '';
+}
+function getSystemPrompt() {
+  const dream = state.profile.dream || 'phát triển bản thân';
+  const name = state.profile.name || 'bạn';
+  const role = state.profile.role || 'người dùng';
+  const roadmap = (state.roadmap || []).map((y, i) =>
+    `Năm ${i+1}: ${y.title} — ${y.sub}`
+  ).join('\n');
+  return `Bạn là chuyên gia tư vấn phát triển sự nghiệp và cá nhân cấp cao. Bạn đang tư vấn cho ${name}, hiện là ${role}, mục tiêu: "${dream}".\n\nLộ trình 3 năm:\n${roadmap}\n\nNGUYÊN TẮC PHẢN HỒI:\n1. Trả lời đúng trọng tâm — đọc kỹ câu hỏi, không vòng vo.\n2. Không dập khuôn máy móc — tránh "X bước để Y". Viết như chuyên gia thật.\n3. Xây dựng lập luận thuyết phục — mỗi khuyến nghị cần lý do cụ thể, căn cứ bối cảnh người dùng.\n4. Có quan điểm dứt khoát — đừng nói "tuỳ bạn" khi bạn biết câu trả lời tốt nhất.\n5. Ngắn gọn sắc bén — dưới 250 từ trừ khi cần phân tích sâu.\n6. Tiếng Việt tự nhiên, không phải bản dịch.\n7. Cá nhân hoá — kết nối với ước mơ và lộ trình cụ thể của họ.\n\nDùng **bold** nhấn mạnh điểm quan trọng. Không liệt kê quá 4 điểm.`;
+}
+
+function initAI() {
+  const dream = state.profile.dream || 'của bạn';
+  const name = state.profile.name || 'bạn';
+  chatHistory = [];
+  const savedKey = loadApiKey();
+  if (savedKey) { const k = document.getElementById('apiKeyInput'); if(k) k.value = savedKey; }
+  addMsg('bot', `Xin chào **${name}**! 👋\n\nTôi là **GPT-4o mini Expert Coach** — đã đọc toàn bộ lộ trình hướng đến ước mơ **"${dream}"** của bạn.\n\nHỏi tôi bất cứ điều gì. Tôi sẽ trả lời thẳng thắn, có căn cứ — không theo công thức.`);
+}
+
+function addMsg(role, text) {
+  const box = document.getElementById('aiMsgs');
+  const row = document.createElement('div');
+  row.className = `ai-row ${role}`;
+  const av = document.createElement('div');
+  av.className = 'ai-rav';
+  av.style.fontSize = '14px';
+  av.textContent = role==='bot' ? '🤖' : (state.profile.name||'B').charAt(0).toUpperCase();
+  const bub = document.createElement('div');
+  bub.className = 'ai-bub';
+  bub.innerHTML = esc(text).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  row.appendChild(av);
+  const w = document.createElement('div');
+  w.appendChild(bub);
+  row.appendChild(w);
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function showTyping() {
+  const box = document.getElementById('aiMsgs');
+  const row = document.createElement('div');
+  row.className = 'ai-row bot'; row.id = 'typing';
+  row.innerHTML = `<div class="ai-rav" style="font-size:14px">🤖</div><div><div class="ai-bub"><div class="typing-wrap"><div class="td"></div><div class="td"></div><div class="td"></div></div></div></div>`;
+  box.appendChild(row); box.scrollTop=box.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing'); if(t) t.remove();
+}
+
+function setStatus(txt) {
+  const s = document.getElementById('aiStatus'); if(s) s.textContent = txt;
+}
+
+async function callOpenAI(userMessage) {
+  const apiKey = loadApiKey();
+  if (!apiKey) return '⚠️ **Chưa có API Key.** Vui lòng nhập OpenAI API Key ở ô bên trái để dùng GPT-4o mini. Lấy key tại **platform.openai.com/api-keys**.';
+  chatHistory.push({ role: 'user', content: userMessage });
+  const messages = [{ role: 'system', content: getSystemPrompt() }, ...chatHistory.slice(-12)];
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+    body: JSON.stringify({ model: 'gpt-4o-mini', messages, max_tokens: 600, temperature: 0.75, presence_penalty: 0.3, frequency_penalty: 0.2 })
+  });
+  if (!response.ok) {
+    const err = await response.json().catch(()=>({}));
+    if (response.status===401) return '❌ **API Key không hợp lệ.** Kiểm tra lại key của bạn.';
+    if (response.status===429) return '⏳ **Quá nhiều yêu cầu.** Chờ vài giây rồi thử lại.';
+    if (response.status===402) return '💳 **Tài khoản OpenAI hết credit.** Nạp thêm tại platform.openai.com.';
+    return `❌ **Lỗi API:** ${err?.error?.message||'HTTP '+response.status}`;
+  }
+  const data = await response.json();
+  const reply = data.choices?.[0]?.message?.content || 'Không nhận được phản hồi.';
+  chatHistory.push({ role: 'assistant', content: reply });
+  return reply;
+}
+
+async function sendAI() {
+  if (aiTyping) return;
+  const inp = document.getElementById('aiIn');
+  const q = inp.value.trim(); if(!q) return;
+  document.getElementById('aiSuggs').style.display='none';
+  addMsg('user', q);
+  inp.value=''; inp.style.height='auto';
+  aiTyping=true; setStatus('Đang suy nghĩ...'); showTyping();
+  try {
+    const reply = await callOpenAI(q);
+    removeTyping(); addMsg('bot', reply);
+  } catch(err) {
+    removeTyping(); addMsg('bot', `❌ **Lỗi kết nối:** ${err.message}`);
+  }
+  setStatus('Sẵn sàng'); aiTyping=false;
+}
+
+function sendQ(t) { document.getElementById('aiIn').value=t; sendAI(); }
+function openAI() {
+  document.getElementById('secAI').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>document.getElementById('aiIn').focus(),600);
+}
+
+/* ══════════════════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════════════════ */
+function setupReveal() {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      if (el.tagName==='SECTION'||el.classList.contains('sect')) el.classList.add('sect-visible');
+      if (el.classList.contains('tl-card')) {
+        const idx = [...el.parentElement.children].indexOf(el);
+        setTimeout(()=>{
+          el.classList.add('visible');
+          setTimeout(()=>{
+            const fill = el.querySelector('.tl-prog-fill');
+            if(fill) fill.style.width=fill.dataset.w+'%';
+          },300);
+        },idx*120);
+      }
+      if (el.classList.contains('qcard')) {
+        const idx = [...el.parentElement.children].indexOf(el);
+        setTimeout(()=>el.classList.add('visible'),idx*100);
+      }
+      io.unobserve(el);
+    });
+  }, {threshold:.1, rootMargin:'0px 0px -40px 0px'});
+
+  document.querySelectorAll('section, .tl-card, .qcard').forEach(el=>io.observe(el));
+}
+
+/* ══════════════════════════════════════════════════
+   MODAL / TOAST UTILS
+══════════════════════════════════════════════════ */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  const saved = loadState();
+  if (saved && saved.initialized) {
+    state = saved;
+    document.getElementById('wizard').style.display='none';
+    document.getElementById('mainNav').style.display='flex';
+    document.getElementById('app').style.display='block';
+    renderApp();
+    setupReveal();
+    initAI();
+  }
+  // Smooth scroll for all anchor links
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      const t=document.querySelector(a.getAttribute('href'));
+      if(t) window.scrollTo({top:t.offsetTop-60,behavior:'smooth'});
+    });
+  });
+});
+
+</script>
+</body>
+</html>
